@@ -26,6 +26,13 @@ export enum DeletionMethod {
   FORM = "Online Form",
   THIRD_PARTY = "Third Party Tool"
 }
+export enum ComplianceType {
+  DROP = "DROP (CA SB 362)",
+  AB656 = "AB656 (CA Delete Act)",
+  GDPR = "GDPR",
+  CCPA = "CCPA",
+  NONE = "None"
+}
 export interface DeletionStep {
   step: number;
   description: string;
@@ -52,6 +59,19 @@ export interface Service {
   reachable?: boolean;
   confidence?: number;
   lastCheckedAt?: string;
+  compliance?: ComplianceType;
+  inactive_threshold?: number;
+  policy_note?: string;
+}
+export type RequestStatus = 'sent' | 'followed_up' | 'responded' | 'done';
+export interface TrackedRequest {
+  id: string;
+  serviceIds: string[];
+  serviceNames: string[];
+  type: RequestType;
+  sentAt: string;
+  status: RequestStatus;
+  notes: string;
 }
 export interface Correction {
   id: string;
@@ -78,15 +98,4 @@ export interface UserPrivacyDetails {
 export interface User {
   id: string;
   name: string;
-}
-export interface Chat {
-  id: string;
-  title: string;
-}
-export interface ChatMessage {
-  id: string;
-  chatId: string;
-  userId: string;
-  text: string;
-  ts: number;
 }

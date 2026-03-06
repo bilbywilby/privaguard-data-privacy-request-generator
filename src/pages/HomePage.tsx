@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Search, ShieldCheck, Database, ArrowRight, CheckCircle2, Filter, Shield, AlertTriangle, FileText, Copy } from 'lucide-react';
+import { Search, ArrowRight, CheckCircle2, AlertTriangle, FileText, Copy, ShieldCheck, BadgeCheck, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -14,7 +14,6 @@ import { Navbar } from '@/components/layout/Navbar';
 import { api } from '@/lib/api-client';
 import { Service, ServiceDifficulty, DeletionMethod } from '@shared/types';
 import { useAppStore } from '@/store/app-store';
-import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 export function HomePage() {
@@ -27,8 +26,9 @@ export function HomePage() {
   const setMethodFilter = useAppStore(s => s.setMethodFilter);
   const requiresDocsFilter = useAppStore(s => s.requiresDocsFilter);
   const setRequiresDocsFilter = useAppStore(s => s.setRequiresDocsFilter);
+  const [caOnly, setCaOnly] = React.useState(false);
   const { data, isLoading } = useQuery({
-    queryKey: ['services', searchQuery, difficultyFilter, methodFilter, requiresDocsFilter],
+    queryKey: ['services', searchQuery, difficultyFilter, methodFilter, requiresDocsFilter, caOnly],
     queryFn: () => {
       let url = `/api/services?q=${encodeURIComponent(searchQuery)}`;
       if (methodFilter && methodFilter !== 'All') url += `&method=${methodFilter}`;
@@ -38,12 +38,14 @@ export function HomePage() {
   });
   const { data: stats } = useQuery({
     queryKey: ['stats'],
-    queryFn: () => api<{ total: number, verified: number, accuracy: number, reachable: number, fastWait: number }>('/api/stats'),
+    queryFn: () => api<{ total: number, verified: number, compliantCount: number }>('/api/stats'),
   });
   const services = data?.items ?? [];
-  const filteredServices = services.filter(s =>
-    (!difficultyFilter || difficultyFilter === "All" || s.difficulty === difficultyFilter)
-  );
+  const filteredServices = services.filter(s => {
+    const diffMatch = !difficultyFilter || difficultyFilter === "All" || s.difficulty === difficultyFilter;
+    const caMatch = !caOnly || (s.compliance === 'AB656 (CA Delete Act)' || s.compliance === 'DROP (CA SB 362)' || s.compliance === 'CCPA');
+    return diffMatch && caMatch;
+  });
   const copyOneLiner = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
     navigator.clipboard.writeText(text);
@@ -52,11 +54,16 @@ export function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <section className="pt-16 pb-12 md:pt-24 md:pb-20">
+      <section className="pt-16 pb-12 md:pt-20 md:pb-16 bg-muted/20 border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-5xl md:text-7xl font-display font-bold tracking-tight">
-            Reclaim your <span className="text-gradient">digital footprint</span>
-          </motion.h1>
+          <div className="flex flex-col items-center space-y-4">
+            <Badge variant="secondary" className="px-4 py-1 text-xs gap-2">
+              <TrendingUp className="h-3 w-3" /> {stats?.compliantCount ?? 0} CA-Compliant Services Indexed
+            </Badge>
+            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-5xl md:text-7xl font-display font-bold tracking-tight">
+              Reclaim your <span className="text-gradient">digital footprint</span>
+            </motion.h1>
+          </div>
           <div className="max-w-4xl mx-auto space-y-6">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -67,28 +74,22 @@ export function HomePage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-6 p-4 bg-muted/30 rounded-2xl border">
+            <div className="flex flex-wrap items-center justify-center gap-6 p-4 bg-background rounded-2xl border shadow-sm">
               <div className="flex items-center gap-2">
                 <Label className="text-xs font-bold uppercase text-muted-foreground">Difficulty</Label>
                 <Select value={difficultyFilter || "All"} onValueChange={(v) => setDifficultyFilter(v === "All" ? null : v)}>
-                  <SelectTrigger className="w-32 bg-background"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="All">Any</SelectItem>
                     {Object.values(ServiceDifficulty).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex items-center gap-2">
-                <Label className="text-xs font-bold uppercase text-muted-foreground">Method</Label>
-                <Select value={methodFilter || "All"} onValueChange={(v) => setMethodFilter(v === "All" ? null : v)}>
-                  <SelectTrigger className="w-32 bg-background"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="All">Any</SelectItem>
-                    {Object.values(DeletionMethod).map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
               <div className="flex items-center gap-4 border-l pl-4">
+                <div className="flex items-center space-x-2">
+                  <Switch id="ca-only" checked={caOnly} onCheckedChange={setCaOnly} />
+                  <Label htmlFor="ca-only" className="text-xs font-medium">CA Compliant Only</Label>
+                </div>
                 <div className="flex items-center space-x-2">
                   <Switch id="no-docs" checked={!!requiresDocsFilter} onCheckedChange={setRequiresDocsFilter} />
                   <Label htmlFor="no-docs" className="text-xs font-medium">No Docs Req.</Label>
@@ -111,8 +112,12 @@ export function HomePage() {
                   <div className="flex justify-between items-start mb-2">
                     <Badge variant="outline" className="text-[10px] uppercase">{service.difficulty}</Badge>
                     <div className="flex gap-1">
-                      {service.verification_required && <Badge variant="secondary" className="text-[10px] gap-1"><AlertTriangle className="h-2 w-2" /> Verified ID</Badge>}
-                      {service.requires_documents && <Badge variant="destructive" className="text-[10px] gap-1"><FileText className="h-2 w-2" /> Docs Req.</Badge>}
+                      {service.compliance && (
+                        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] py-0 h-5">
+                          {service.compliance.includes('CA') ? 'CA' : 'GDPR'}
+                        </Badge>
+                      )}
+                      {service.policy_note && <Badge variant="secondary" className="text-[10px] bg-amber-50 text-amber-600 border-amber-100">2025 UP</Badge>}
                     </div>
                   </div>
                   <CardTitle className="text-xl group-hover:text-primary transition-colors flex items-center gap-2">
@@ -132,7 +137,7 @@ export function HomePage() {
                       <Copy className="h-3 w-3" /> Copy Guide
                     </Button>
                   </div>
-                  <div className="flex items-center gap-1 font-bold text-primary">Details <ArrowRight className="h-3 w-3" /></div>
+                  <div className="flex items-center gap-1 font-bold text-primary">View Details <ArrowRight className="h-3 w-3" /></div>
                 </CardFooter>
               </Card>
             ))}

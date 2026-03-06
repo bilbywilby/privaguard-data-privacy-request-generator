@@ -1,10 +1,17 @@
 import React from 'react';
-import { Search, ShieldCheck, Menu, Settings } from 'lucide-react';
+import { Search, ShieldCheck, Menu, Settings, History, Clock } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useTrackedRequests } from '@/store/tracker-store';
+import { differenceInDays, parseISO } from 'date-fns';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 export function Navbar() {
   const navigate = useNavigate();
+  const requests = useTrackedRequests();
+  const overdueCount = requests.filter(r => 
+    r.status === 'sent' && differenceInDays(new Date(), parseISO(r.sentAt)) > 14
+  ).length;
   return (
     <nav className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -17,10 +24,29 @@ export function Navbar() {
           </div>
           <div className="hidden md:flex items-center gap-6">
             <Link to="/" className="text-sm font-medium hover:text-primary transition-colors">Directory</Link>
-            <Link to="/generator" className="text-sm font-medium hover:text-primary transition-colors">Request Generator</Link>
+            <Link to="/generator" className="text-sm font-medium hover:text-primary transition-colors">Generator</Link>
+            <div className="relative">
+              <Link to="/track" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-1.5">
+                <History className="h-4 w-4" /> My Tracker
+              </Link>
+              {overdueCount > 0 && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="absolute -top-2 -right-3 h-4 min-w-4 px-1 rounded-full bg-destructive text-[10px] font-bold text-white flex items-center justify-center animate-pulse">
+                        {overdueCount}
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{overdueCount} requests due for follow-up</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+            </div>
             <Link to="/community" className="text-sm font-medium hover:text-primary transition-colors">Community</Link>
             <Link to="/admin" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5">
-              <Settings className="h-3 w-3" /> Moderation
+              <Settings className="h-3 w-3" /> Admin
             </Link>
           </div>
           <div className="flex items-center gap-4">

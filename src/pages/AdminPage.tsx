@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, X, Activity, ExternalLink, Download } from 'lucide-react';
+import { Check, X, Activity, ExternalLink, Download, SearchCode } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { api } from '@/lib/api-client';
 import { Correction, Service } from '@shared/types';
@@ -20,7 +20,7 @@ export function AdminPage() {
   });
   const { data: stats } = useQuery({
     queryKey: ['stats'],
-    queryFn: () => api<{ total: number, reachable: number }>('/api/stats'),
+    queryFn: () => api<{ total: number, reachable: number, compliantCount: number }>('/api/stats'),
   });
   const resolveMutation = useMutation({
     mutationFn: ({ id, status }: { id: string, status: 'APPROVED' | 'REJECTED' }) =>
@@ -30,16 +30,15 @@ export function AdminPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-corrections'] });
-      queryClient.invalidateQueries({ queryKey: ['services-lookup'] });
-      queryClient.invalidateQueries({ queryKey: ['services'] });
       toast.success("Moderation action applied");
     }
   });
-  const validateMutation = useMutation({
-    mutationFn: () => api('/api/validate-urls', { method: 'POST', body: JSON.stringify({ ids: [] }) }),
-    onSuccess: () => {
-      toast.success("URL validation job started");
+  const scannerMutation = useMutation({
+    mutationFn: () => api<{ updatesFound: number }>('/api/admin/scan-policies', { method: 'POST' }),
+    onSuccess: (data) => {
+      toast.success(`Scanner finished: ${data.updatesFound} services updated with 2025 policies.`);
       queryClient.invalidateQueries({ queryKey: ['stats'] });
+      queryClient.invalidateQueries({ queryKey: ['services-lookup'] });
     }
   });
   const getServiceName = (id: string) => {
@@ -57,11 +56,11 @@ export function AdminPage() {
             <p className="text-muted-foreground">Review community contributions and system health.</p>
           </div>
           <div className="flex gap-2">
+            <Button onClick={() => scannerMutation.mutate()} disabled={scannerMutation.isPending} variant="default" className="gap-2">
+              <SearchCode className="h-4 w-4" /> Policy Scanner
+            </Button>
             <Button onClick={() => window.open('/api/export')} variant="outline" className="gap-2">
               <Download className="h-4 w-4" /> Export Data
-            </Button>
-            <Button onClick={() => validateMutation.mutate()} disabled={validateMutation.isPending} variant="outline" className="gap-2">
-              <Activity className="h-4 w-4" /> Run Health Check
             </Button>
           </div>
         </header>
@@ -79,21 +78,21 @@ export function AdminPage() {
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>Pending Review</CardDescription>
-              <CardTitle className="text-4xl">{corrections?.length ?? 0}</CardTitle>
+              <CardDescription>CA Compliance Index</CardDescription>
+              <CardTitle className="text-4xl">{stats?.compliantCount ?? 0}</CardTitle>
             </CardHeader>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>System Status</CardDescription>
-              <CardTitle className="text-4xl flex items-center gap-2">Healthy <div className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse" /></CardTitle>
+              <CardDescription>Pending Corrections</CardDescription>
+              <CardTitle className="text-4xl">{corrections?.length ?? 0}</CardTitle>
             </CardHeader>
           </Card>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle>Community Contributions</CardTitle>
-            <CardDescription>Pending corrections to the service directory.</CardDescription>
+            <CardTitle>Directory Audit Log</CardTitle>
+            <CardDescription>Pending crowdsourced updates and corrections.</CardDescription>
           </CardHeader>
           <CardContent>
             {correctionsLoading ? <div className="py-10 text-center text-muted-foreground">Loading...</div> : (
@@ -110,13 +109,15 @@ export function AdminPage() {
                   {corrections?.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell className="font-medium">{getServiceName(c.serviceId)}</TableCell>
-                      <TableCell className="text-xs max-w-xs truncate">{JSON.stringify(c.proposedChanges)}</TableCell>
+                      <TableCell className="text-xs max-w-xs truncate">
+                        {JSON.stringify(c.proposedChanges)}
+                      </TableCell>
                       <TableCell>
                         {c.confidenceSource?.startsWith('http') ? (
                           <a href={c.confidenceSource} target="_blank" rel="noopener noreferrer" className="text-primary flex items-center gap-1">
                             Link <ExternalLink className="h-3 w-3" />
                           </a>
-                        ) : 'N/A'}
+                        ) : 'Community User'}
                       </TableCell>
                       <TableCell className="text-right flex justify-end gap-2">
                         <Button size="sm" variant="outline" className="text-emerald-600" onClick={() => resolveMutation.mutate({ id: c.id, status: 'APPROVED' })}>

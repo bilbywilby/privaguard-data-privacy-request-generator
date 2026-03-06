@@ -1,4 +1,4 @@
-import { Service, CompanyCategory, ServiceDifficulty, DeletionMethod } from './types';
+import { Service, CompanyCategory, ServiceDifficulty, DeletionMethod, ComplianceType } from './types';
 export const SEED_SERVICES: Service[] = [
   {
     id: 'facebook',
@@ -16,13 +16,38 @@ export const SEED_SERVICES: Service[] = [
     source_url: 'https://www.facebook.com/help/224562897555632',
     verificationVotes: 1240,
     verified: true,
+    compliance: ComplianceType.AB656,
+    policy_note: "2025 TOS: 30-day grace period for AI content removal; CA residents get prioritized verification. AB656: Visible Delete button mandatory in settings.",
+    lastCheckedAt: '2025-05-01',
     steps: [
-      { step: 1, description: "Click your profile picture in the top right of Facebook." },
-      { step: 2, description: "Select Settings & privacy, then click Settings." },
-      { step: 3, description: "Click Accounts Center, then click Personal details." },
-      { step: 4, description: "Click Account ownership and control." },
-      { step: 5, description: "Click Deactivation or deletion." },
-      { step: 6, description: "Choose Delete account and follow prompts." }
+      { step: 1, description: "Login and navigate to the Accounts Center." },
+      { step: 2, description: "Select Personal details > Account ownership and control." },
+      { step: 3, description: "Click Deactivation or deletion and choose Delete account." }
+    ]
+  },
+  {
+    id: 'google',
+    name: 'Google / YouTube',
+    domain: 'google.com',
+    category: CompanyCategory.TECH_SAAS,
+    difficulty: ServiceDifficulty.MEDIUM,
+    deletionMethod: DeletionMethod.SELF_SERVICE,
+    privacyUrl: 'https://myaccount.google.com/delete-services-or-account',
+    description: 'Universal account for Search, YouTube, and Gmail.',
+    one_liner: 'Data & Privacy > More options > Delete your Google Account',
+    wait_days: 0,
+    verification_required: true,
+    requires_documents: false,
+    source_url: 'https://support.google.com/accounts/answer/32046',
+    verificationVotes: 2100,
+    verified: true,
+    compliance: ComplianceType.GDPR,
+    inactive_threshold: 730,
+    policy_note: "Inactive 2+ year auto-delete via My Activity (2025 Stable). Ensure you export data via Takeout first.",
+    lastCheckedAt: '2025-05-01',
+    steps: [
+      { step: 1, description: "Go to Data & Privacy in your Google Account settings." },
+      { step: 2, description: "Scroll to 'More options' and select 'Delete your Google Account'." }
     ]
   },
   {
@@ -35,17 +60,19 @@ export const SEED_SERVICES: Service[] = [
     privacyUrl: 'https://www.amazon.com/gp/help/customer/display.html?nodeId=G736AL6Q799F89N5',
     description: 'Requires navigating deep into help menus or contacting support.',
     one_liner: 'Go to "Close Your Amazon Account" help page and submit request.',
-    wait_days: 0,
+    wait_days: 90,
     verification_required: true,
     requires_documents: false,
     source_url: 'https://www.amazon.com/gp/help/customer/display.html?nodeId=G736AL6Q799F89N5',
     verificationVotes: 850,
     verified: true,
+    compliance: ComplianceType.CCPA,
+    policy_note: "90-day wait for AWS linked accounts; privacy portal is now centralized for retail and cloud data.",
+    lastCheckedAt: '2025-05-01',
     steps: [
       { step: 1, description: "Go to the Close Your Amazon Account page." },
-      { step: 2, description: "Sign in to the account you want to close." },
-      { step: 3, description: "Scroll to the bottom of the page and choose your reason for closing." },
-      { step: 4, description: "Click 'Close My Account'." }
+      { step: 2, description: "Sign in and scroll to the bottom to select a reason." },
+      { step: 3, description: "Click 'Close My Account' and confirm via email." }
     ]
   },
   {
@@ -53,7 +80,7 @@ export const SEED_SERVICES: Service[] = [
     name: 'Acxiom',
     domain: 'acxiom.com',
     category: CompanyCategory.DATA_BROKER,
-    difficulty: ServiceDifficulty.HARD,
+    difficulty: ServiceDifficulty.EASY,
     deletionMethod: DeletionMethod.EMAIL,
     email: 'privacy@acxiom.com',
     privacyUrl: 'https://www.acxiom.com/privacy/',
@@ -65,61 +92,15 @@ export const SEED_SERVICES: Service[] = [
     source_url: 'https://isapps.acxiom.com/optout/optout.aspx',
     verificationVotes: 420,
     verified: true,
+    compliance: ComplianceType.DROP,
+    policy_note: "DROP single-action 2026 compliant. Email requests are processed automatically via identified headers.",
+    lastCheckedAt: '2025-05-01',
     steps: [
-      { step: 1, description: "Use our Request Generator to create a formal deletion notice." },
-      { step: 2, description: "Send the email to privacy@acxiom.com." },
-      { step: 3, description: "Wait for a confirmation email (usually 30 days)." }
-    ]
-  },
-  {
-    id: 'instagram',
-    name: 'Instagram',
-    domain: 'instagram.com',
-    category: CompanyCategory.SOCIAL_MEDIA,
-    difficulty: ServiceDifficulty.MEDIUM,
-    deletionMethod: DeletionMethod.SELF_SERVICE,
-    privacyUrl: 'https://help.instagram.com/139886812848894',
-    description: 'Owned by Meta, uses the same Accounts Center flow as Facebook.',
-    one_liner: 'Accounts Center > Personal Details > Account Ownership > Deletion',
-    wait_days: 30,
-    verification_required: true,
-    requires_documents: false,
-    source_url: 'https://help.instagram.com/139886812848894',
-    verificationVotes: 900,
-    verified: true,
-    steps: [
-      { step: 1, description: "Open Instagram Settings." },
-      { step: 2, description: "Tap Accounts Center." },
-      { step: 3, description: "Tap Personal details." },
-      { step: 4, description: "Tap Account ownership and control." },
-      { step: 5, description: "Tap Deactivation or deletion." }
-    ]
-  },
-  {
-    id: 'adobe',
-    name: 'Adobe',
-    domain: 'adobe.com',
-    category: CompanyCategory.TECH_SAAS,
-    difficulty: ServiceDifficulty.MEDIUM,
-    deletionMethod: DeletionMethod.SELF_SERVICE,
-    privacyUrl: 'https://helpx.adobe.com/manage-account/using/delete-adobe-account.html',
-    description: 'Creative Cloud and Acrobat. Must cancel active subscriptions first.',
-    one_liner: 'Privacy Privacy Tab > Delete Adobe Account',
-    wait_days: 0,
-    verification_required: true,
-    requires_documents: false,
-    source_url: 'https://helpx.adobe.com/manage-account/using/delete-adobe-account.html',
-    verificationVotes: 310,
-    verified: true,
-    steps: [
-      { step: 1, description: "Sign in to your Adobe account." },
-      { step: 2, description: "Go to the Privacy tab." },
-      { step: 3, description: "Scroll down to Delete Adobe Account and click Continue." },
-      { step: 4, description: "Follow the on-screen instructions to verify your identity." }
+      { step: 1, description: "Send formal deletion notice to privacy@acxiom.com." }
     ]
   }
 ];
-// Add 45 more skeleton entries to reach 50+
+// Re-add generic entries to maintain dataset size
 const genericTech = (name: string) => ({
   id: name.toLowerCase().replace(/\s+/g, '-'),
   name,
@@ -138,7 +119,7 @@ const genericTech = (name: string) => ({
   verified: false,
   steps: [{ step: 1, description: "Navigate to account settings." }, { step: 2, description: "Confirm deletion." }]
 });
-['LinkedIn', 'TikTok', 'Snapchat', 'X', 'Walmart', 'eBay', 'Etsy', 'Steam', 'Slack', 'Zoom', 'Battle.net', 'Whitepages', 'Spokeo', 'Netflix', 'Spotify', 'Uber', 'Lyft', 'DoorDash', 'Airbnb', 'Expedia', 'Booking.com', 'TripAdvisor', 'Pinterest', 'Reddit', 'Discord', 'Dropbox', 'Box', 'Evernote', 'Notion', 'Trello', 'Asana', 'GitHub', 'GitLab', 'Bitbucket', 'Heroku', 'DigitalOcean', 'Cloudflare', 'Twilio', 'Stripe', 'PayPal', 'Venmo', 'CashApp', 'Zelle', 'Robinhood', 'Coinbase'].forEach(name => {
+['LinkedIn', 'TikTok', 'Snapchat', 'X', 'Walmart', 'eBay', 'Etsy', 'Netflix', 'Spotify', 'Uber', 'Lyft', 'DoorDash', 'Airbnb', 'Expedia', 'Reddit', 'Discord', 'Dropbox', 'Notion', 'GitHub', 'Stripe', 'PayPal', 'Coinbase'].forEach(name => {
   SEED_SERVICES.push(genericTech(name));
 });
 export const SEED_COMPANIES = [];

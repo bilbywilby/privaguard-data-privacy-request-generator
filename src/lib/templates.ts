@@ -1,4 +1,4 @@
-import { Service, UserPrivacyDetails } from "@shared/types";
+import { Service, UserPrivacyDetails, TrackedRequest } from "@shared/types";
 export interface GeneratedEmail {
   subject: string;
   body: string;
@@ -37,6 +37,36 @@ My identifying details for verification are as follows:
 ${address ? `- Associated Physical Address: ${address}` : ""}
 Please confirm receipt of this request within the legally mandated timeframe (30 days for GDPR / 45 days for CCPA). If you require additional specific information to verify my identity, please contact me at this email address immediately with a description of the required documentation.
 Furthermore, please notify me in writing once this request has been successfully fulfilled.
+Sincerely,
+${fullName}
+  `.trim();
+  return { subject, body };
+}
+export type FollowUpType = 'STANDARD' | 'ESCALATE' | 'FINAL';
+export function generateFollowUpEmail(serviceName: string, user: UserPrivacyDetails, type: FollowUpType): GeneratedEmail {
+  const { fullName, requestType } = user;
+  const deadline = requestType === 'DELETE' ? '30 days' : '45 days';
+  let subject = "";
+  let bodyPrefix = "";
+  let consequences = "";
+  if (type === 'STANDARD') {
+    subject = `FOLLOW-UP: Pending Privacy Request - ${serviceName}`;
+    bodyPrefix = `I am writing to follow up on my privacy request submitted over 14 days ago. I have not yet received confirmation of receipt or processing.`;
+    consequences = `Please be reminded that under relevant privacy regulations (GDPR/CCPA), you are required to acknowledge and process this request within ${deadline}.`;
+  } else if (type === 'ESCALATE') {
+    subject = `URGENT: Overdue Privacy Request Compliance - ${serviceName}`;
+    bodyPrefix = `My privacy request is now over 30 days old and remains unfulfilled. This delay constitutes a potential violation of statutory response timelines.`;
+    consequences = `If this matter is not resolved immediately, I will be forced to file a formal complaint with the relevant Data Protection Authority (DPO) and/or the Federal Trade Commission (FTC).`;
+  } else {
+    subject = `FINAL NOTICE: Intent to Report Privacy Violation - ${serviceName}`;
+    bodyPrefix = `Despite multiple follow-ups, your organization has failed to comply with my legal request for data erasure/access.`;
+    consequences = `This is my final notice. If I do not receive a comprehensive response within 7 business days, I will initiate formal regulatory action without further communication.`;
+  }
+  const body = `
+To the Privacy Team at ${serviceName},
+${bodyPrefix}
+${consequences}
+I look forward to your immediate confirmation that my data has been handled according to my original request.
 Sincerely,
 ${fullName}
   `.trim();

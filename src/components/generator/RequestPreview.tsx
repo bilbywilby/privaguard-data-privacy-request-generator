@@ -1,15 +1,20 @@
 import React from 'react';
-import { Copy, Mail, AlertCircle, AlertTriangle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Copy, Mail, AlertCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useGeneratorStore } from '@/store/generator-store';
+import { useTrackerStore, useTrackedRequests } from '@/store/tracker-store';
 import { generateEmail, getMailtoLink } from '@/lib/templates';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 export function RequestPreview() {
+  const navigate = useNavigate();
   const selectedServices = useGeneratorStore(useShallow(s => s.selectedServices));
   const userDetails = useGeneratorStore(useShallow(s => s.userDetails));
+  const addRequest = useTrackerStore(s => s.addRequest);
+  const trackedRequests = useTrackedRequests();
   if (!userDetails || selectedServices.length === 0) {
     return (
       <div className="text-center py-12 space-y-4">
@@ -23,6 +28,16 @@ export function RequestPreview() {
     navigator.clipboard.writeText(text);
     toast.success(`Copied ${label} to clipboard`);
   };
+  const handleTrackRequest = (serviceId: string, serviceName: string) => {
+    addRequest({
+      serviceIds: [serviceId],
+      serviceNames: [serviceName],
+      type: userDetails.requestType,
+      notes: 'Generated via Delete-Finder',
+    });
+    toast.success(`Tracking started for ${serviceName}`);
+    navigate('/track');
+  };
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
       <div className="text-center space-y-2">
@@ -35,6 +50,7 @@ export function RequestPreview() {
         {selectedServices.map((service) => {
           const emailData = generateEmail(service, userDetails);
           const recipientEmail = service.email;
+          const isTracked = trackedRequests.some(r => r.serviceIds.includes(service.id));
           return (
             <Card key={service.id} className="border-2 shadow-sm">
               <CardHeader className="bg-muted/30 border-b">
@@ -45,22 +61,34 @@ export function RequestPreview() {
                       <p className="text-sm text-muted-foreground mt-1">Recipient: {recipientEmail}</p>
                     ) : (
                       <div className="flex items-center gap-2 text-amber-600 font-medium text-xs mt-1">
-                        <AlertTriangle className="h-3 w-3" /> Manual Submission Required (No Email on Record)
+                        <AlertTriangle className="h-3 w-3" /> Manual Submission Required
                       </div>
                     )}
                   </div>
-                  <Button
-                    variant="default"
-                    size="sm"
-                    className="gap-2"
-                    disabled={!recipientEmail}
-                    onClick={() => {
-                      if (recipientEmail) window.open(getMailtoLink(recipientEmail, emailData.subject, emailData.body));
-                    }}
-                  >
-                    <Mail className="h-4 w-4" />
-                    Open in Mail App
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2"
+                      disabled={isTracked}
+                      onClick={() => handleTrackRequest(service.id, service.name)}
+                    >
+                      <ShieldCheck className="h-4 w-4" />
+                      {isTracked ? 'Being Tracked' : 'Mark Sent & Track'}
+                    </Button>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="gap-2"
+                      disabled={!recipientEmail}
+                      onClick={() => {
+                        if (recipientEmail) window.open(getMailtoLink(recipientEmail, emailData.subject, emailData.body));
+                      }}
+                    >
+                      <Mail className="h-4 w-4" />
+                      Open in Mail
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="pt-6">
