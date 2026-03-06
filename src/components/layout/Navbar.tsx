@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, ShieldCheck, Menu } from 'lucide-react';
+import { Search, ShieldCheck, Menu, Settings } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -18,7 +18,10 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-6">
             <Link to="/" className="text-sm font-medium hover:text-primary transition-colors">Directory</Link>
             <Link to="/generator" className="text-sm font-medium hover:text-primary transition-colors">Request Generator</Link>
-            <Link to="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-not-allowed">Community</Link>
+            <Link to="/community" className="text-sm font-medium hover:text-primary transition-colors">Community</Link>
+            <Link to="/admin" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5">
+              <Settings className="h-3 w-3" /> Moderation
+            </Link>
           </div>
           <div className="flex items-center gap-4">
             <ThemeToggle className="static" />

@@ -15,6 +15,7 @@ import { HomePage } from '@/pages/HomePage'
 import { GeneratorPage } from '@/pages/GeneratorPage'
 import { ServiceDetailPage } from '@/pages/ServiceDetailPage'
 import { CommunityPage } from '@/pages/CommunityPage'
+import { AdminPage } from '@/pages/AdminPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -35,6 +36,11 @@ const router = createBrowserRouter([
   {
     path: "/community",
     element: <CommunityPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/admin",
+    element: <AdminPage />,
     errorElement: <RouteErrorBoundary />,
   },
 ]);

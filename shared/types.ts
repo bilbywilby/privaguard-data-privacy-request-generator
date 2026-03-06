@@ -41,12 +41,16 @@ export interface Service {
   verificationVotes: number;
   verified: boolean;
   lastCrawledAt?: string;
+  reachable?: boolean;
+  confidence?: number;
+  lastCheckedAt?: string;
 }
 export interface Correction {
   id: string;
   serviceId: string;
   userId: string;
-  proposedChanges: Partial<Service>;
+  proposedChanges: Partial<Service> & { proposedSteps?: DeletionStep[] };
+  confidenceSource?: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
   createdAt: string;
 }
@@ -61,6 +65,7 @@ export interface UserPrivacyDetails {
   email: string;
   address?: string;
   requestType: RequestType;
+  reason?: string;
 }
 export interface User {
   id: string;

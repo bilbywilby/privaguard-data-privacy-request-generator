@@ -1,5 +1,5 @@
 import React from 'react';
-import { Copy, Mail, AlertCircle } from 'lucide-react';
+import { Copy, Mail, AlertCircle, AlertTriangle } from 'lucide-react';
 import { useGeneratorStore } from '@/store/generator-store';
 import { generateEmail, getMailtoLink } from '@/lib/templates';
 import { Button } from '@/components/ui/button';
@@ -27,29 +27,35 @@ export function RequestPreview() {
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-bold">Generated Requests</h2>
         <p className="text-muted-foreground text-sm">
-          Below are your personalized legal requests. Send them one by one to each company.
+          Personalized legal notices generated using GDPR Article 17 and CCPA.
         </p>
       </div>
       <div className="grid grid-cols-1 gap-6">
         {selectedServices.map((service) => {
           const emailData = generateEmail(service, userDetails);
-          const recipientEmail = service.email || "";
+          const recipientEmail = service.email;
           return (
-            <Card key={service.id} className="border-2">
+            <Card key={service.id} className="border-2 shadow-sm">
               <CardHeader className="bg-muted/30 border-b">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-4">
                   <div>
                     <CardTitle className="text-xl">{service.name}</CardTitle>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Recipient: {recipientEmail || "Manual submission required"}
-                    </p>
+                    {recipientEmail ? (
+                      <p className="text-sm text-muted-foreground mt-1">Recipient: {recipientEmail}</p>
+                    ) : (
+                      <div className="flex items-center gap-2 text-amber-600 font-medium text-xs mt-1">
+                        <AlertTriangle className="h-3 w-3" /> Manual Submission Required (No Email on Record)
+                      </div>
+                    )}
                   </div>
                   <Button
                     variant="default"
                     size="sm"
                     className="gap-2"
                     disabled={!recipientEmail}
-                    onClick={() => window.open(getMailtoLink(recipientEmail, emailData.subject, emailData.body))}
+                    onClick={() => {
+                      if (recipientEmail) window.open(getMailtoLink(recipientEmail, emailData.subject, emailData.body));
+                    }}
                   >
                     <Mail className="h-4 w-4" />
                     Open in Mail App
@@ -65,18 +71,18 @@ export function RequestPreview() {
                         <Copy className="h-3 w-3 mr-1" /> Copy
                       </Button>
                     </div>
-                    <div className="bg-muted p-3 rounded text-sm font-medium">
+                    <div className="bg-muted p-3 rounded text-sm font-medium border">
                       {emailData.subject}
                     </div>
                   </div>
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Body</span>
+                      <span className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Request Body</span>
                       <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => handleCopy(emailData.body, "Email Body")}>
                         <Copy className="h-3 w-3 mr-1" /> Copy
                       </Button>
                     </div>
-                    <ScrollArea className="h-64 rounded border bg-muted/50 p-4">
+                    <ScrollArea className="h-80 rounded border bg-muted/50 p-4">
                       <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed">
                         {emailData.body}
                       </pre>
@@ -84,8 +90,8 @@ export function RequestPreview() {
                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="bg-muted/10 text-[10px] text-muted-foreground italic">
-                Legal Disclaimer: This text is provided for informational purposes. Consult legal counsel for specific advice.
+              <CardFooter className="bg-muted/10 text-[10px] text-muted-foreground italic border-t py-2">
+                This notice includes citations for GDPR Art. 17 and CCPA 1798.105. Verification may take up to 45 days.
               </CardFooter>
             </Card>
           );

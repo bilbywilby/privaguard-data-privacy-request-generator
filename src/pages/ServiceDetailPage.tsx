@@ -4,20 +4,24 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ChevronLeft, CheckCircle2, AlertTriangle, ExternalLink, Mail, ArrowRight, ThumbsUp, ThumbsDown, Edit3 } from 'lucide-react';
+import { ChevronLeft, CheckCircle2, AlertTriangle, ExternalLink, Mail, ArrowRight, ThumbsUp, ThumbsDown, Edit3, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Navbar } from '@/components/layout/Navbar';
 import { api } from '@/lib/api-client';
 import { Service, ServiceDifficulty, DeletionMethod } from '@shared/types';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 const correctionSchema = z.object({
-  proposedChanges: z.string().min(10, "Please provide more detail about the correction"),
+  proposedDescription: z.string().min(10, "Description must be at least 10 chars"),
+  proposedDifficulty: z.nativeEnum(ServiceDifficulty),
+  source: z.string().min(5, "Please cite a source (e.g. help article URL)"),
 });
 export function ServiceDetailPage() {
   const { id } = useParams();
@@ -32,7 +36,7 @@ export function ServiceDetailPage() {
   });
   const form = useForm<z.infer<typeof correctionSchema>>({
     resolver: zodResolver(correctionSchema),
-    defaultValues: { proposedChanges: "" },
+    defaultValues: { proposedDescription: "", proposedDifficulty: ServiceDifficulty.MEDIUM, source: "" },
   });
   const voteMutation = useMutation({
     mutationFn: (type: 'up' | 'down') => api(`/api/services/${id}/vote`, {
@@ -44,13 +48,16 @@ export function ServiceDetailPage() {
       toast.success("Thanks for verifying!");
     }
   });
-  const correctMutation = useMutation({
-    mutationFn: (values: z.infer<typeof correctionSchema>) => api(`/api/services/${id}/correct`, {
+  const crowdsourceMutation = useMutation({
+    mutationFn: (values: z.infer<typeof correctionSchema>) => api(`/api/services/${id}/crowdsource`, {
       method: 'POST',
-      body: JSON.stringify({ changes: { description: values.proposedChanges } })
+      body: JSON.stringify({ 
+        changes: { description: values.proposedDescription, difficulty: values.proposedDifficulty },
+        source: values.source
+      })
     }),
     onSuccess: () => {
-      toast.success("Correction submitted for review");
+      toast.success("Contribution submitted! +50 Reputation pending review.");
       setIsDialogOpen(false);
       form.reset();
     }
@@ -71,7 +78,7 @@ export function ServiceDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 py-8 md:py-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         <Button
           variant="ghost"
           className="mb-8 -ml-2 gap-2 text-muted-foreground hover:text-foreground"
@@ -84,8 +91,9 @@ export function ServiceDetailPage() {
             <header>
               <div className="flex items-center gap-3 mb-4">
                 <Badge variant="secondary" className="uppercase tracking-widest text-[10px]">{service.category}</Badge>
-                {service.verified && (
-                  <Badge className="bg-primary/10 text-primary border-primary/20">Verified</Badge>
+                {service.verified && <Badge className="bg-primary/10 text-primary border-primary/20">Verified</Badge>}
+                {service.confidence && service.confidence > 0.8 && (
+                   <Badge variant="outline" className="text-[10px] gap-1"><Shield className="h-3 w-3" /> {Math.round(service.confidence * 100)}% Confident</Badge>
                 )}
               </div>
               <h1 className="text-4xl md:text-5xl font-display font-bold mb-2">{service.name}</h1>
@@ -100,15 +108,13 @@ export function ServiceDetailPage() {
               </div>
             </header>
             <section className="space-y-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">
-                Step-by-Step Instructions
-              </h2>
+              <h2 className="text-2xl font-bold flex items-center gap-2">Step-by-Step Instructions</h2>
               <div className="space-y-4">
                 {service.steps.map((step) => {
                   const isDone = completedSteps.includes(step.step);
                   return (
-                    <div 
-                      key={step.step} 
+                    <div
+                      key={step.step}
                       onClick={() => toggleStep(step.step)}
                       className={cn(
                         "flex gap-4 p-4 rounded-xl border cursor-pointer transition-all group",
@@ -129,106 +135,85 @@ export function ServiceDetailPage() {
                 })}
               </div>
             </section>
-            {service.deletionMethod === DeletionMethod.EMAIL && (
-              <Card className="border-primary/20 bg-primary/5">
-                <CardHeader>
-                  <CardTitle className="text-xl flex items-center gap-2">
-                    <Mail className="h-5 w-5" /> Formal Request Required
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm">
-                    {service.name} requires a formal email request to their privacy office. Use our generator to create a legally compliant notice.
-                  </p>
-                  <Button className="w-full gap-2" onClick={() => navigate('/generator')}>
-                    Generate Deletion Email <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
           </div>
           <aside className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Community Verification</CardTitle>
+                <CardTitle className="text-lg">Trust & Verification</CardTitle>
                 <CardDescription>Is this still accurate?</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="text-2xl font-bold">{service.verificationVotes}</div>
-                  <div className="text-xs text-muted-foreground uppercase font-bold">Total Votes</div>
+                  <div className="text-xs text-muted-foreground uppercase font-bold">Community Votes</div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    variant="outline"
-                    className="gap-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                    onClick={() => voteMutation.mutate('up')}
-                  >
+                  <Button variant="outline" className="gap-2 text-emerald-600" onClick={() => voteMutation.mutate('up')}>
                     <ThumbsUp className="h-4 w-4" /> Yes
                   </Button>
-                  <Button
-                    variant="outline"
-                    className="gap-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
-                    onClick={() => voteMutation.mutate('down')}
-                  >
+                  <Button variant="outline" className="gap-2 text-rose-600" onClick={() => voteMutation.mutate('down')}>
                     <ThumbsDown className="h-4 w-4" /> No
                   </Button>
                 </div>
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="ghost" className="w-full text-xs text-muted-foreground gap-2">
-                      <Edit3 className="h-3 w-3" /> Report an error
+                      <Edit3 className="h-3 w-3" /> Crowdsource Correction
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Submit Correction</DialogTitle>
-                      <DialogDescription>
-                        Notice a mistake in the steps or difficulty for {service.name}? Let us know.
-                      </DialogDescription>
+                      <DialogTitle>Suggest Improvement</DialogTitle>
+                      <DialogDescription>Your contribution helps 12k+ users. Citations are required.</DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
-                      <form onSubmit={form.handleSubmit((v) => correctMutation.mutate(v))} className="space-y-4">
+                      <form onSubmit={form.handleSubmit((v) => crowdsourceMutation.mutate(v))} className="space-y-4">
                         <FormField
                           control={form.control}
-                          name="proposedChanges"
+                          name="proposedDescription"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Details of Correction</FormLabel>
-                              <FormControl>
-                                <Textarea 
-                                  placeholder="Step 2 is outdated, the button is now labeled 'Security Settings'..." 
-                                  className="min-h-[120px]"
-                                  {...field} 
-                                />
-                              </FormControl>
+                              <FormLabel>Updated Guidance</FormLabel>
+                              <FormControl><Textarea placeholder="Explain the new deletion flow..." {...field} /></FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
-                        <Button type="submit" className="w-full" disabled={correctMutation.isPending}>
-                          {correctMutation.isPending ? "Submitting..." : "Submit Correction"}
+                        <FormField
+                          control={form.control}
+                          name="proposedDifficulty"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Adjust Difficulty</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {Object.values(ServiceDifficulty).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="source"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Source URL / Evidence</FormLabel>
+                              <FormControl><Input placeholder="https://help.service.com/..." {...field} /></FormControl>
+                              <FormDescription>Where did you find this info?</FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button type="submit" className="w-full" disabled={crowdsourceMutation.isPending}>
+                          {crowdsourceMutation.isPending ? "Submitting..." : "Submit Contribution"}
                         </Button>
                       </form>
                     </Form>
                   </DialogContent>
                 </Dialog>
-              </CardContent>
-            </Card>
-            <Card className="bg-muted/50 border-none shadow-none">
-              <CardContent className="pt-6 space-y-4">
-                <div className="flex items-center gap-2 text-amber-600">
-                  <AlertTriangle className="h-4 w-4" />
-                  <span className="text-xs font-bold uppercase">Before you delete</span>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Deleting your account is permanent. Ensure you have downloaded any personal data or photos you wish to keep before proceeding.
-                </p>
-                <Button variant="link" className="p-0 h-auto text-xs" asChild>
-                  <a href={service.privacyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
-                    Official Privacy Policy <ExternalLink className="h-3 w-3" />
-                  </a>
-                </Button>
               </CardContent>
             </Card>
           </aside>
