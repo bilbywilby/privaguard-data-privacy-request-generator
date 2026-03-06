@@ -1,6 +1,6 @@
 # Cloudflare Workers Full-Stack Chat Demo
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bilbywilby/privaguard-data-privacy-request-generator)
 
 A production-ready full-stack chat application built on Cloudflare Workers, featuring a React frontend with shadcn/ui, powered by Durable Objects for scalable, real-time entity storage (Users, Chats, Messages). Demonstrates CRUD operations, pagination, and seamless deployment.
 
@@ -90,7 +90,7 @@ Extend `worker/user-routes.ts` for new endpoints and `worker/entities.ts` for ne
 3. **Custom Domain** (optional):
    Update `wrangler.jsonc` and run `bunx wrangler deploy`.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/bilbywilby/privaguard-data-privacy-request-generator)
 
 ## 🧪 Project Structure
 
