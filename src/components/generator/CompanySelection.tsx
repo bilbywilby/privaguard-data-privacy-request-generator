@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, CheckCircle2, Building2 } from 'lucide-react';
-import { Company } from '@shared/types';
+import { Service } from '@shared/types';
 import { api } from '@/lib/api-client';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -11,24 +11,24 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 export function CompanySelection() {
   const [search, setSearch] = useState('');
-  const selectedCompanies = useGeneratorStore((s) => s.selectedCompanies);
-  const toggleCompany = useGeneratorStore((s) => s.toggleCompany);
+  const selectedServices = useGeneratorStore((s) => s.selectedServices);
+  const toggleService = useGeneratorStore((s) => s.toggleService);
   const { data, isLoading, error } = useQuery({
-    queryKey: ['companies'],
-    queryFn: () => api<{ items: Company[] }>('/api/companies'),
+    queryKey: ['services-generator'],
+    queryFn: () => api<{ items: Service[] }>('/api/services'),
   });
-  const companies = data?.items ?? [];
-  const filtered = companies.filter((c) => 
-    c.name.toLowerCase().includes(search.toLowerCase()) || 
+  const services = data?.items ?? [];
+  const filtered = services.filter((c) =>
+    c.name.toLowerCase().includes(search.toLowerCase()) ||
     c.category.toLowerCase().includes(search.toLowerCase())
   );
-  if (error) return <div className="text-destructive p-4">Error loading companies. Please try again.</div>;
+  if (error) return <div className="text-destructive p-4">Error loading data.</div>;
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Search companies or categories..."
+          placeholder="Search for companies requiring email deletion..."
           className="pl-10"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -42,16 +42,16 @@ export function CompanySelection() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((company) => {
-            const isSelected = selectedCompanies.some((c) => c.id === company.id);
+          {filtered.map((service) => {
+            const isSelected = selectedServices.some((s) => s.id === service.id);
             return (
-              <Card 
-                key={company.id}
+              <Card
+                key={service.id}
                 className={cn(
                   "cursor-pointer transition-all hover:border-primary/50 relative overflow-hidden",
                   isSelected ? "border-primary ring-1 ring-primary bg-primary/5 shadow-md" : ""
                 )}
-                onClick={() => toggleCompany(company)}
+                onClick={() => toggleService(service)}
               >
                 {isSelected && (
                   <div className="absolute right-2 top-2">
@@ -62,24 +62,19 @@ export function CompanySelection() {
                   <div className="flex items-center gap-2 mb-1">
                     <Building2 className="h-4 w-4 text-muted-foreground" />
                     <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">
-                      {company.category}
+                      {service.category}
                     </Badge>
                   </div>
-                  <CardTitle className="text-lg">{company.name}</CardTitle>
+                  <CardTitle className="text-lg">{service.name}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="line-clamp-2 text-xs">
-                    {company.description}
+                    {service.description}
                   </CardDescription>
                 </CardContent>
               </Card>
             );
           })}
-        </div>
-      )}
-      {filtered.length === 0 && !isLoading && (
-        <div className="text-center py-12 text-muted-foreground">
-          No companies found matching "{search}"
         </div>
       )}
     </div>

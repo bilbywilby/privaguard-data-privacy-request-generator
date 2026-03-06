@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Company, UserPrivacyDetails } from '@shared/types';
+import { Service, UserPrivacyDetails } from '@shared/types';
 interface GeneratorState {
   step: number;
-  selectedCompanies: Company[];
+  selectedServices: Service[];
   userDetails: UserPrivacyDetails | null;
   setStep: (step: number) => void;
-  toggleCompany: (company: Company) => void;
+  toggleService: (service: Service) => void;
   setUserDetails: (details: UserPrivacyDetails) => void;
   reset: () => void;
 }
@@ -14,24 +14,24 @@ export const useGeneratorStore = create<GeneratorState>()(
   persist(
     (set) => ({
       step: 1,
-      selectedCompanies: [],
+      selectedServices: [],
       userDetails: null,
       setStep: (step) => set({ step }),
-      toggleCompany: (company) => set((state) => {
-        const exists = state.selectedCompanies.find((c) => c.id === company.id);
+      toggleService: (service) => set((state) => {
+        const exists = state.selectedServices.find((s) => s.id === service.id);
         if (exists) {
-          return { selectedCompanies: state.selectedCompanies.filter((c) => c.id !== company.id) };
+          return { selectedServices: state.selectedServices.filter((s) => s.id !== service.id) };
         }
-        return { selectedCompanies: [...state.selectedCompanies, company] };
+        return { selectedServices: [...state.selectedServices, service] };
       }),
       setUserDetails: (userDetails) => set({ userDetails }),
-      reset: () => set({ step: 1, selectedCompanies: [], userDetails: null }),
+      reset: () => set({ step: 1, selectedServices: [], userDetails: null }),
     }),
     {
-      name: 'privaguard-store',
-      partialize: (state) => ({ 
-        selectedCompanies: state.selectedCompanies,
-        userDetails: state.userDetails 
+      name: 'delete-finder-generator',
+      partialize: (state) => ({
+        selectedServices: state.selectedServices,
+        userDetails: state.userDetails
       }),
     }
   )

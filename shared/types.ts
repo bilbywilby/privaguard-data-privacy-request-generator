@@ -11,13 +11,49 @@ export enum CompanyCategory {
   RETAIL = "Retail / E-commerce",
   OTHER = "Other"
 }
-export interface Company {
+export enum ServiceDifficulty {
+  EASY = "Easy",
+  MEDIUM = "Medium",
+  HARD = "Hard",
+  IMPOSSIBLE = "Impossible"
+}
+export enum DeletionMethod {
+  SELF_SERVICE = "Self-Service",
+  EMAIL = "Email Request",
+  PHONE = "Phone Call",
+  THIRD_PARTY = "Third Party Tool"
+}
+export interface DeletionStep {
+  step: number;
+  description: string;
+}
+export interface Service {
   id: string;
   name: string;
-  email: string;
+  domain: string;
   category: CompanyCategory;
+  difficulty: ServiceDifficulty;
+  deletionMethod: DeletionMethod;
+  email?: string;
   privacyUrl: string;
   description: string;
+  steps: DeletionStep[];
+  verificationVotes: number;
+  verified: boolean;
+  lastCrawledAt?: string;
+}
+export interface Correction {
+  id: string;
+  serviceId: string;
+  userId: string;
+  proposedChanges: Partial<Service>;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  createdAt: string;
+}
+export interface UserStats {
+  id: string;
+  reputation: number;
+  verifiedServices: string[];
 }
 export type RequestType = "DELETE" | "ACCESS" | "BOTH";
 export interface UserPrivacyDetails {

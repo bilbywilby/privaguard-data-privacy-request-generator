@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Search, ShieldCheck, Menu } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -12,17 +12,26 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
               <ShieldCheck className="h-6 w-6 text-primary" />
-              <span className="text-xl font-bold tracking-tight">PrivaGuard</span>
+              <span className="text-xl font-bold tracking-tight">Delete-Finder</span>
             </Link>
+          </div>
+          <div className="hidden md:flex items-center gap-6">
+            <Link to="/" className="text-sm font-medium hover:text-primary transition-colors">Directory</Link>
+            <Link to="/generator" className="text-sm font-medium hover:text-primary transition-colors">Request Generator</Link>
+            <Link to="#" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-not-allowed">Community</Link>
           </div>
           <div className="flex items-center gap-4">
             <ThemeToggle className="static" />
-            <Button 
-              variant="default" 
-              className="hidden sm:flex"
+            <Button
+              variant="default"
+              size="sm"
+              className="hidden sm:flex btn-gradient"
               onClick={() => navigate('/generator')}
             >
-              Start Request
+              Start Privacy Request
+            </Button>
+            <Button variant="ghost" size="icon" className="md:hidden">
+              <Menu className="h-5 w-5" />
             </Button>
           </div>
         </div>

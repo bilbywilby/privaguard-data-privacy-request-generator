@@ -1,126 +1,81 @@
-import { Company, CompanyCategory } from './types';
-export const SEED_COMPANIES: Company[] = [
+import { Service, CompanyCategory, ServiceDifficulty, DeletionMethod, User, Chat, ChatMessage } from './types';
+export const SEED_SERVICES: Service[] = [
   {
-    id: 'c1',
-    name: 'Acxiom',
-    email: 'privacy@acxiom.com',
-    category: CompanyCategory.DATA_BROKER,
-    privacyUrl: 'https://www.acxiom.com/privacy/',
-    description: 'One of the world\'s largest consumer data brokers.'
-  },
-  {
-    id: 'c2',
-    name: 'Equifax',
-    email: 'privacy@equifax.com',
-    category: CompanyCategory.FINANCIAL,
-    privacyUrl: 'https://www.equifax.com/privacy/',
-    description: 'Major consumer credit reporting agency.'
-  },
-  {
-    id: 'c3',
-    name: 'Experian',
-    email: 'privacy@experian.com',
-    category: CompanyCategory.FINANCIAL,
-    privacyUrl: 'https://www.experian.com/privacy/',
-    description: 'Global information services group and credit bureau.'
-  },
-  {
-    id: 'c4',
-    name: 'Meta (Facebook/Instagram)',
-    email: 'privacy-office@fb.com',
+    id: 's1',
+    name: 'Facebook',
+    domain: 'facebook.com',
     category: CompanyCategory.SOCIAL_MEDIA,
-    privacyUrl: 'https://www.facebook.com/privacy/policy',
-    description: 'Social media giant holding vast personal communication data.'
+    difficulty: ServiceDifficulty.MEDIUM,
+    deletionMethod: DeletionMethod.SELF_SERVICE,
+    privacyUrl: 'https://www.facebook.com/help/delete_account',
+    description: 'Social media giant. Deletion is hidden behind several menus.',
+    verificationVotes: 1240,
+    verified: true,
+    steps: [
+      { step: 1, description: "Click your profile picture in the top right of Facebook." },
+      { step: 2, description: "Select Settings & privacy, then click Settings." },
+      { step: 3, description: "Click Accounts Center, then click Personal details." },
+      { step: 4, description: "Click Account ownership and control." },
+      { step: 5, description: "Click Deactivation or deletion." },
+      { step: 6, description: "Choose Delete account and follow prompts." }
+    ]
   },
   {
-    id: 'c5',
-    name: 'Google',
-    email: 'data-protection-office@google.com',
-    category: CompanyCategory.AD_TECH,
-    privacyUrl: 'https://policies.google.com/privacy',
-    description: 'Search and advertising giant with extensive user profiling.'
-  },
-  {
-    id: 'c6',
-    name: 'Spokeo',
-    email: 'privacy@spokeo.com',
-    category: CompanyCategory.DATA_BROKER,
-    privacyUrl: 'https://www.spokeo.com/privacy',
-    description: 'People search engine aggregating public records.'
-  },
-  {
-    id: 'c7',
-    name: 'Epsilon',
-    email: 'privacy@epsilon.com',
-    category: CompanyCategory.AD_TECH,
-    privacyUrl: 'https://www.epsilon.com/privacy',
-    description: 'Marketing service provider and data aggregator.'
-  },
-  {
-    id: 'c8',
-    name: 'Oracle Data Cloud',
-    email: 'privacy_ww@oracle.com',
-    category: CompanyCategory.AD_TECH,
-    privacyUrl: 'https://www.oracle.com/legal/privacy/',
-    description: 'Enterprise data solutions and audience segments.'
-  },
-  {
-    id: 'c9',
-    name: 'LiveRamp',
-    email: 'privacy@liveramp.com',
-    category: CompanyCategory.AD_TECH,
-    privacyUrl: 'https://liveramp.com/privacy/',
-    description: 'Identity resolution and data connectivity platform.'
-  },
-  {
-    id: 'c10',
-    name: 'CoreLogic',
-    email: 'privacy@corelogic.com',
-    category: CompanyCategory.DATA_BROKER,
-    privacyUrl: 'https://www.corelogic.com/privacy-policy/',
-    description: 'Property data and analytics provider.'
-  },
-  {
-    id: 'c11',
-    name: 'TransUnion',
-    email: 'privacy@transunion.com',
-    category: CompanyCategory.FINANCIAL,
-    privacyUrl: 'https://www.transunion.com/privacy',
-    description: 'One of the "Big Three" credit reporting agencies.'
-  },
-  {
-    id: 'c12',
-    name: 'Criteo',
-    email: 'dpo@criteo.com',
-    category: CompanyCategory.AD_TECH,
-    privacyUrl: 'https://www.criteo.com/privacy/',
-    description: 'Personalized retargeting and advertising services.'
-  },
-  {
-    id: 'c13',
-    name: 'TikTok',
-    email: 'privacy@tiktok.com',
-    category: CompanyCategory.SOCIAL_MEDIA,
-    privacyUrl: 'https://www.tiktok.com/legal/privacy-policy',
-    description: 'Short-form video platform with significant data collection.'
-  },
-  {
-    id: 'c14',
+    id: 's2',
     name: 'Amazon',
-    email: 'privacyshield@amazon.com',
+    domain: 'amazon.com',
     category: CompanyCategory.RETAIL,
-    privacyUrl: 'https://www.amazon.com/privacy',
-    description: 'E-commerce and cloud giant tracking shopping habits.'
+    difficulty: ServiceDifficulty.HARD,
+    deletionMethod: DeletionMethod.SELF_SERVICE,
+    privacyUrl: 'https://www.amazon.com/gp/help/customer/display.html?nodeId=G736AL6Q799F89N5',
+    description: 'Requires navigating deep into help menus or contacting support.',
+    verificationVotes: 850,
+    verified: true,
+    steps: [
+      { step: 1, description: "Go to the Close Your Amazon Account page." },
+      { step: 2, description: "Sign in to the account you want to close." },
+      { step: 3, description: "Scroll to the bottom of the page and choose your reason for closing." },
+      { step: 4, description: "Click 'Close My Account'." }
+    ]
   },
   {
-    id: 'c15',
-    name: 'Intelius',
-    email: 'privacy@intelius.com',
+    id: 's3',
+    name: 'Acxiom',
+    domain: 'acxiom.com',
     category: CompanyCategory.DATA_BROKER,
-    privacyUrl: 'https://www.intelius.com/privacy-policy/',
-    description: 'Background check and public records aggregator.'
+    difficulty: ServiceDifficulty.HARD,
+    deletionMethod: DeletionMethod.EMAIL,
+    email: 'privacy@acxiom.com',
+    privacyUrl: 'https://www.acxiom.com/privacy/',
+    description: 'Major data broker. Requires a formal email request.',
+    verificationVotes: 420,
+    verified: true,
+    steps: [
+      { step: 1, description: "Use our Request Generator to create a formal deletion notice." },
+      { step: 2, description: "Send the email to privacy@acxiom.com." },
+      { step: 3, description: "Wait for a confirmation email (usually 30 days)." }
+    ]
+  },
+  {
+    id: 's4',
+    name: 'X (formerly Twitter)',
+    domain: 'x.com',
+    category: CompanyCategory.SOCIAL_MEDIA,
+    difficulty: ServiceDifficulty.EASY,
+    deletionMethod: DeletionMethod.SELF_SERVICE,
+    privacyUrl: 'https://help.twitter.com/en/managing-your-account/how-to-deactivate-x-account',
+    description: 'Relatively straightforward deactivation leading to deletion after 30 days.',
+    verificationVotes: 930,
+    verified: true,
+    steps: [
+      { step: 1, description: "Click on the More icon and then select Settings and privacy." },
+      { step: 2, description: "From the Your account tab, click on Deactivate your account." },
+      { step: 3, description: "Click Deactivate." },
+      { step: 4, description: "Enter your password and confirm." }
+    ]
   }
 ];
+export const SEED_COMPANIES = []; // Legacy support
 export const MOCK_USERS: User[] = [];
 export const MOCK_CHATS: Chat[] = [];
 export const MOCK_CHAT_MESSAGES: ChatMessage[] = [];
