@@ -1,138 +1,125 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ShieldCheck, ArrowRight, Database, Lock, UserCheck, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Navbar } from '@/components/layout/Navbar';
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
-    }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
+  const navigate = useNavigate();
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
-      <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32">
+        <div className="absolute inset-0 bg-gradient-rainbow opacity-[0.03] pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="text-center space-y-8 max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Privacy is a Human Right
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="text-5xl md:text-7xl font-display font-bold tracking-tight text-balance"
+            >
+              Reclaim your <span className="text-gradient">digital footprint</span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto text-pretty"
+            >
+              Major data brokers sell your personal info every day. Use PrivaGuard to generate legally compliant deletion requests in seconds.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
+              <Button size="lg" className="h-14 px-8 text-lg btn-gradient" onClick={() => navigate('/generator')}>
+                Start Privacy Request
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+              <Button size="lg" variant="outline" className="h-14 px-8 text-lg" onClick={() => navigate('/generator')}>
+                Browse Directory
+              </Button>
+            </motion.div>
           </div>
         </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
-          </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
+      </section>
+      {/* How it Works */}
+      <section className="py-24 bg-muted/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16 space-y-4">
+            <h2 className="text-3xl font-bold font-display">How PrivaGuard Works</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">Three simple steps to exercising your GDPR and CCPA legal rights.</p>
           </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {[
+              {
+                icon: <Search className="h-8 w-8 text-primary" />,
+                title: "Discovery",
+                description: "Select from our curated list of data brokers, social giants, and credit bureaus known for hoarding user data."
+              },
+              {
+                icon: <UserCheck className="h-8 w-8 text-primary" />,
+                title: "Identity Verification",
+                description: "Provide the basic details required by law to prove your identity. This information never leaves your browser."
+              },
+              {
+                icon: <Lock className="h-8 w-8 text-primary" />,
+                title: "Request Generation",
+                description: "We generate robust legal language citing specific articles. Send the requests directly to their privacy offices."
+              }
+            ].map((feature, i) => (
+              <div key={i} className="flex flex-col items-center text-center space-y-4 p-6 rounded-2xl bg-background shadow-sm">
+                <div className="p-4 rounded-full bg-primary/5">{feature.icon}</div>
+                <h3 className="text-xl font-bold">{feature.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">{feature.description}</p>
               </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+      {/* Trust Banner */}
+      <section className="py-20 border-y">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-12">
+            <div className="max-w-md space-y-4">
+              <div className="flex items-center gap-2 text-primary font-bold">
+                <Database className="h-5 w-5" />
+                <span>Zero Data Storage</span>
+              </div>
+              <h2 className="text-3xl font-bold">Your information stays yours.</h2>
+              <p className="text-muted-foreground">
+                Unlike other "privacy" tools, PrivaGuard does not store your name, email, or address on our servers. The generator runs entirely on your device.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-8 w-full md:w-auto">
+              <div className="p-6 border rounded-xl bg-background/50 backdrop-blur-sm">
+                <div className="text-3xl font-bold mb-1">100%</div>
+                <div className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Client Side</div>
+              </div>
+              <div className="p-6 border rounded-xl bg-background/50 backdrop-blur-sm">
+                <div className="text-3xl font-bold mb-1">FREE</div>
+                <div className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Open Access</div>
               </div>
             </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
+          </div>
+        </div>
+      </section>
+      <footer className="py-12 border-t text-center text-muted-foreground text-sm">
+        <p>© 2025 PrivaGuard. Powered by Cloudflare Durable Objects.</p>
       </footer>
-
-      <Toaster richColors closeButton />
     </div>
-  )
+  );
 }

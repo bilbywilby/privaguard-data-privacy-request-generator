@@ -1,73 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, CheckCircle2, Building2 } from 'lucide-react';
-import { useShallow } from 'zustand/react/shallow';
-import { Service } from '@shared/types';
+import { Company } from '@shared/types';
 import { api } from '@/lib/api-client';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useGeneratorStore } from '@/store/generator-store';
-import { useAppStore } from '@/store/app-store';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 export function CompanySelection() {
-  const navigate = useNavigate();
   const [search, setSearch] = useState('');
-  const selectedServices = useGeneratorStore(useShallow(s => s.selectedServices));
-  const toggleService = useGeneratorStore(s => s.toggleService);
-  const userTier = useAppStore(s => s.userTier);
-
-  const handleBulkSelect = (items: Service[]) => {
-    if (userTier !== 'PREMIUM') {
-      toast.error("Bulk selection is a Premium feature", {
-        description: "Upgrade to process 300+ services instantly.",
-        action: {
-          label: "Upgrade",
-          onClick: () => navigate('/premium')
-        }
-      });
-      return;
-    }
-    items.forEach(item => {
-      if (!selectedServices.find(s => s.id === item.id)) toggleService(item);
-    });
-    toast.success(`Selected ${items.length} services`);
-  };
-
+  const selectedCompanies = useGeneratorStore((s) => s.selectedCompanies);
+  const toggleCompany = useGeneratorStore((s) => s.toggleCompany);
   const { data, isLoading, error } = useQuery({
-    queryKey: ['services-generator'],
-    queryFn: () => api<{ items: Service[] }>('/api/services'),
+    queryKey: ['companies'],
+    queryFn: () => api<{ items: Company[] }>('/api/companies'),
   });
-  const services = data?.items ?? [];
-  const filtered = services.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
+  const companies = data?.items ?? [];
+  const filtered = companies.filter((c) => 
+    c.name.toLowerCase().includes(search.toLowerCase()) || 
     c.category.toLowerCase().includes(search.toLowerCase())
   );
-  if (error) return <div className="text-destructive p-4">Error loading data.</div>;
+  if (error) return <div className="text-destructive p-4">Error loading companies. Please try again.</div>;
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col sm:flex-row gap-4 items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search for companies requiring email deletion..."
-            className="pl-10 h-11"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <Button 
-          variant="outline" 
-          className="h-11 px-6 whitespace-nowrap gap-2"
-          onClick={() => handleBulkSelect(filtered)}
-          disabled={filtered.length === 0}
-        >
-          Select All Filtered ({filtered.length})
-        </Button>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="Search companies or categories..."
+          className="pl-10"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -77,16 +42,16 @@ export function CompanySelection() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((service) => {
-            const isSelected = selectedServices.some((s) => s.id === service.id);
+          {filtered.map((company) => {
+            const isSelected = selectedCompanies.some((c) => c.id === company.id);
             return (
-              <Card
-                key={service.id}
+              <Card 
+                key={company.id}
                 className={cn(
                   "cursor-pointer transition-all hover:border-primary/50 relative overflow-hidden",
                   isSelected ? "border-primary ring-1 ring-primary bg-primary/5 shadow-md" : ""
                 )}
-                onClick={() => toggleService(service)}
+                onClick={() => toggleCompany(company)}
               >
                 {isSelected && (
                   <div className="absolute right-2 top-2">
@@ -97,19 +62,24 @@ export function CompanySelection() {
                   <div className="flex items-center gap-2 mb-1">
                     <Building2 className="h-4 w-4 text-muted-foreground" />
                     <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">
-                      {service.category}
+                      {company.category}
                     </Badge>
                   </div>
-                  <CardTitle className="text-lg">{service.name}</CardTitle>
+                  <CardTitle className="text-lg">{company.name}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="line-clamp-2 text-xs">
-                    {service.description}
+                    {company.description}
                   </CardDescription>
                 </CardContent>
               </Card>
             );
           })}
+        </div>
+      )}
+      {filtered.length === 0 && !isLoading && (
+        <div className="text-center py-12 text-muted-foreground">
+          No companies found matching "{search}"
         </div>
       )}
     </div>
