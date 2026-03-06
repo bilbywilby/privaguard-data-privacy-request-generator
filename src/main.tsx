@@ -14,6 +14,7 @@ import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
 import { GeneratorPage } from '@/pages/GeneratorPage'
 import { ServiceDetailPage } from '@/pages/ServiceDetailPage'
+import { CommunityPage } from '@/pages/CommunityPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -29,6 +30,11 @@ const router = createBrowserRouter([
   {
     path: "/service/:id",
     element: <ServiceDetailPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/community",
+    element: <CommunityPage />,
     errorElement: <RouteErrorBoundary />,
   },
 ]);

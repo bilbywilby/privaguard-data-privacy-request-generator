@@ -1,5 +1,5 @@
 import React from 'react';
-import { Copy, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Copy, Mail, AlertCircle } from 'lucide-react';
 import { useGeneratorStore } from '@/store/generator-store';
 import { generateEmail, getMailtoLink } from '@/lib/templates';
 import { Button } from '@/components/ui/button';
@@ -7,9 +7,9 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/componen
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 export function RequestPreview() {
-  const selectedCompanies = useGeneratorStore((s) => s.selectedCompanies);
+  const selectedServices = useGeneratorStore((s) => s.selectedServices);
   const userDetails = useGeneratorStore((s) => s.userDetails);
-  if (!userDetails || selectedCompanies.length === 0) {
+  if (!userDetails || selectedServices.length === 0) {
     return (
       <div className="text-center py-12 space-y-4">
         <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
@@ -31,21 +31,25 @@ export function RequestPreview() {
         </p>
       </div>
       <div className="grid grid-cols-1 gap-6">
-        {selectedCompanies.map((company) => {
-          const emailData = generateEmail(company, userDetails);
+        {selectedServices.map((service) => {
+          const emailData = generateEmail(service, userDetails);
+          const recipientEmail = service.email || "";
           return (
-            <Card key={company.id} className="border-2">
+            <Card key={service.id} className="border-2">
               <CardHeader className="bg-muted/30 border-b">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-xl">{company.name}</CardTitle>
-                    <p className="text-sm text-muted-foreground mt-1">Recipient: {company.email}</p>
+                    <CardTitle className="text-xl">{service.name}</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Recipient: {recipientEmail || "Manual submission required"}
+                    </p>
                   </div>
-                  <Button 
-                    variant="default" 
-                    size="sm" 
+                  <Button
+                    variant="default"
+                    size="sm"
                     className="gap-2"
-                    onClick={() => window.open(getMailtoLink(company.email, emailData.subject, emailData.body))}
+                    disabled={!recipientEmail}
+                    onClick={() => window.open(getMailtoLink(recipientEmail, emailData.subject, emailData.body))}
                   >
                     <Mail className="h-4 w-4" />
                     Open in Mail App

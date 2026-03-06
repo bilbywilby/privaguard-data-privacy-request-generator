@@ -1,9 +1,9 @@
-import { Company, UserPrivacyDetails } from "@shared/types";
+import { Service, UserPrivacyDetails } from "@shared/types";
 export interface GeneratedEmail {
   subject: string;
   body: string;
 }
-export function generateEmail(company: Company, user: UserPrivacyDetails): GeneratedEmail {
+export function generateEmail(service: Service, user: UserPrivacyDetails): GeneratedEmail {
   const date = new Date().toLocaleDateString();
   const { requestType, fullName, email, address } = user;
   let requestTitle = "";
@@ -24,7 +24,7 @@ export function generateEmail(company: Company, user: UserPrivacyDetails): Gener
   }
   const subject = `Privacy Request: ${requestTitle} - ${fullName}`;
   const body = `
-To the Privacy Officer at ${company.name},
+To the Privacy Officer at ${service.name},
 Date: ${date}
 Subject: ${requestTitle}
 I am writing to formally submit a privacy request regarding my personal data, ${legalCitations}.
@@ -41,5 +41,6 @@ ${fullName}
   return { subject, body };
 }
 export function getMailtoLink(email: string, subject: string, body: string): string {
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const safeEmail = email || "privacy-officer@company.com";
+  return `mailto:${safeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
