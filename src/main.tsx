@@ -17,6 +17,7 @@ import { ServiceDetailPage } from '@/pages/ServiceDetailPage'
 import { CommunityPage } from '@/pages/CommunityPage'
 import { AdminPage } from '@/pages/AdminPage'
 import { TrackerPage } from '@/pages/TrackerPage'
+import { PremiumPage } from '@/pages/PremiumPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -27,6 +28,11 @@ const router = createBrowserRouter([
   {
     path: "/generator",
     element: <GeneratorPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/premium",
+    element: <PremiumPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {

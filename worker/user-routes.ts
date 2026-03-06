@@ -129,4 +129,10 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     }
     return ok(c, correction);
   });
+
+  // STUB for Stripe Integration
+  app.post('/api/stripe-webhook', async (c) => {
+    // Future: Handle checkout.session.completed to update user tier
+    return ok(c, { received: true });
+  });
 }

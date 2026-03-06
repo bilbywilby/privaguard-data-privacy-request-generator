@@ -52,7 +52,14 @@ export function ServiceDetailPage() {
   const crowdsourceMutation = useMutation({
     mutationFn: (values: CorrectionFormValues) => api(`/api/services/${id}/crowdsource`, {
       method: 'POST',
-      body: JSON.stringify({ changes: { description: values.proposedDescription, difficulty: values.proposedDifficulty, wait_days: values.wait_days }, source: values.source })
+      body: JSON.stringify({ 
+        changes: { 
+          description: values.proposedDescription, 
+          difficulty: values.proposedDifficulty, 
+          wait_days: values.wait_days 
+        }, 
+        source: values.source 
+      })
     }),
     onSuccess: () => {
       toast.success("Contribution submitted!");
@@ -65,7 +72,7 @@ export function ServiceDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12">
         <Button variant="ghost" className="mb-8 -ml-2 gap-2" onClick={() => navigate('/')}>
           <ChevronLeft className="h-4 w-4" /> Back
         </Button>

@@ -4,6 +4,7 @@ import { formatDistanceToNow, parseISO, differenceInDays } from 'date-fns';
 import { Search, History, CheckCircle, Clock, AlertCircle, Mail, Trash2, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useTrackerStore, useTrackedRequests } from '@/store/tracker-store';
 import { useGeneratorStore } from '@/store/generator-store';
+import { useAppStore } from '@/store/app-store';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -17,7 +18,10 @@ export function TrackerPage() {
   const requests = useTrackedRequests();
   const updateStatus = useTrackerStore(s => s.updateStatus);
   const deleteRequest = useTrackerStore(s => s.deleteRequest);
+  const clearRequests = useTrackerStore(s => s.clearRequests);
   const userDetails = useGeneratorStore(s => s.userDetails);
+  const userTier = useAppStore(s => s.userTier);
+
   const getStatusBadge = (sentAt: string, status: string) => {
     const days = differenceInDays(new Date(), parseISO(sentAt));
     if (status === 'done') return <Badge className="bg-emerald-500">Completed</Badge>;
@@ -36,20 +40,48 @@ export function TrackerPage() {
     updateStatus(req.id, 'followed_up');
     toast.success("Follow-up email generated!");
   };
+
+  const handleExport = () => {
+    if (userTier !== 'PREMIUM') {
+      toast.error("Premium required to export history");
+      navigate('/premium');
+      return;
+    }
+    const csvContent = requests.map(r => `${r.serviceNames.join('|')},${r.sentAt},${r.status}`).join('\n');
+    const blob = new Blob([`Services,Date,Status\n${csvContent}`], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'privacy_history.csv';
+    a.click();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12">
-        <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold font-display flex items-center gap-3">
               <History className="h-8 w-8 text-primary" /> Request Tracker
             </h1>
             <p className="text-muted-foreground">Monitor and manage your active privacy requests.</p>
           </div>
-          <Button onClick={() => navigate('/generator')} className="gap-2">
-            New Request <ExternalLink className="h-4 w-4" />
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {requests.length > 0 && (
+              <>
+                <Button variant="outline" size="sm" onClick={handleExport}>
+                  Export CSV
+                </Button>
+                <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={clearRequests}>
+                  Clear All
+                </Button>
+              </>
+            )}
+            <Button onClick={() => navigate('/generator')} className="gap-2">
+              New Request <ExternalLink className="h-4 w-4" />
+            </Button>
+          </div>
         </header>
         {requests.length === 0 ? (
           <Card className="border-dashed py-20">

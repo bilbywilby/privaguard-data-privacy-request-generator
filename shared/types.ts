@@ -82,10 +82,16 @@ export interface Correction {
   status: "PENDING" | "APPROVED" | "REJECTED";
   createdAt: string;
 }
+export enum UserTier {
+  FREE = "FREE",
+  PREMIUM = "PREMIUM"
+}
 export interface UserStats {
   id: string;
   reputation: number;
   verifiedServices: string[];
+  tier: UserTier;
+  monthlyUsageCount: number;
 }
 export type RequestType = "DELETE" | "ACCESS" | "BOTH";
 export interface UserPrivacyDetails {
