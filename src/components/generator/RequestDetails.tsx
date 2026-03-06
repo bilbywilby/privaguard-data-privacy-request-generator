@@ -2,7 +2,8 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { UserPrivacyDetails, RequestType } from '@shared/types';
+import { useShallow } from 'zustand/react/shallow';
+import { UserPrivacyDetails } from '@shared/types';
 import { useGeneratorStore } from '@/store/generator-store';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -15,8 +16,8 @@ const formSchema = z.object({
   requestType: z.enum(["DELETE", "ACCESS", "BOTH"] as const),
 });
 export function RequestDetails() {
-  const userDetails = useGeneratorStore((s) => s.userDetails);
-  const setUserDetails = useGeneratorStore((s) => s.setUserDetails);
+  const userDetails = useGeneratorStore(useShallow(s => s.userDetails));
+  const setUserDetails = useGeneratorStore(s => s.setUserDetails);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: userDetails ?? {
@@ -26,10 +27,12 @@ export function RequestDetails() {
       requestType: "BOTH",
     },
   });
-  // Keep store in sync on change
+  // Keep store in sync on change, but only if valid
   React.useEffect(() => {
     const subscription = form.watch((value) => {
-      if (form.formState.isValid) {
+      const { fullName, email } = value;
+      // Basic check before updating store to avoid spamming
+      if (fullName && email) {
         setUserDetails(value as UserPrivacyDetails);
       }
     });

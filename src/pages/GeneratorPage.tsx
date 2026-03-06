@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, Check, Eraser } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGeneratorStore } from '@/store/generator-store';
 import { Button } from '@/components/ui/button';
 import { CompanySelection } from '@/components/generator/CompanySelection';
@@ -10,11 +11,11 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Toaster } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
 export function GeneratorPage() {
-  const step = useGeneratorStore((s) => s.step);
-  const setStep = useGeneratorStore((s) => s.setStep);
-  const selectedServices = useGeneratorStore((s) => s.selectedServices);
-  const userDetails = useGeneratorStore((s) => s.userDetails);
-  const reset = useGeneratorStore((s) => s.reset);
+  const step = useGeneratorStore(s => s.step);
+  const setStep = useGeneratorStore(s => s.setStep);
+  const selectedServices = useGeneratorStore(useShallow(s => s.selectedServices));
+  const userDetails = useGeneratorStore(useShallow(s => s.userDetails));
+  const reset = useGeneratorStore(s => s.reset);
   const steps = [
     { title: "Select Companies", icon: "1" },
     { title: "Your Details", icon: "2" },
@@ -22,7 +23,7 @@ export function GeneratorPage() {
   ];
   const canGoNext = () => {
     if (step === 1) return selectedServices.length > 0;
-    if (step === 2) return userDetails !== null && !!userDetails.fullName && !!userDetails.email;
+    if (step === 2) return userDetails !== null && !!userDetails.fullName?.trim() && !!userDetails.email?.trim();
     return false;
   };
   return (

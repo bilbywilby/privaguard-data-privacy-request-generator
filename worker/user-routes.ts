@@ -77,7 +77,6 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
           verified: true
         }));
       }
-      // Reward user
       const statsEnt = new UserStatsEntity(c.env, correction.userId);
       await statsEnt.mutate(st => ({
         ...st,
@@ -86,15 +85,33 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     }
     return ok(c, correction);
   });
-  // BULK URL VALIDATION
+  // BULK URL VALIDATION (Improved)
   app.post('/api/validate-urls', async (c) => {
-    const { ids } = await c.req.json<{ ids: string[] }>();
-    const results = await Promise.allSettled(ids.map(async (id) => {
+    const body = await c.req.json<{ ids?: string[] }>().catch(() => ({ ids: [] }));
+    let targetIds = body.ids || [];
+    if (targetIds.length === 0) {
+      const { items } = await ServiceEntity.list(c.env, null, 1000);
+      targetIds = items.map(i => i.id);
+    }
+    const results = await Promise.allSettled(targetIds.map(async (id) => {
       const ent = new ServiceEntity(c.env, id);
       const state = await ent.getState();
       if (!state.privacyUrl) return;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
       try {
-        const resp = await fetch(state.privacyUrl, { method: 'HEAD', redirect: 'follow' });
+        let resp = await fetch(state.privacyUrl, { 
+          method: 'HEAD', 
+          redirect: 'follow',
+          signal: controller.signal 
+        });
+        if (!resp.ok) {
+          resp = await fetch(state.privacyUrl, { 
+            method: 'GET', 
+            redirect: 'follow',
+            signal: controller.signal 
+          });
+        }
         const reachable = resp.status >= 200 && resp.status < 400;
         await ent.patch({
           reachable,
@@ -103,6 +120,8 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
         });
       } catch (e) {
         await ent.patch({ reachable: false, confidence: 0, lastCheckedAt: new Date().toISOString() });
+      } finally {
+        clearTimeout(timeoutId);
       }
     }));
     return ok(c, { processed: results.length });

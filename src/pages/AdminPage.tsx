@@ -11,32 +11,57 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 export function AdminPage() {
   const queryClient = useQueryClient();
-  const { data: corrections, isLoading } = useQuery({
+  const { data: corrections, isLoading: correctionsLoading } = useQuery({
     queryKey: ['admin-corrections'],
     queryFn: () => api<Correction[]>('/api/admin/corrections'),
+  });
+  const { data: servicesData } = useQuery({
+    queryKey: ['services-lookup'],
+    queryFn: () => api<{ items: Service[] }>('/api/services'),
   });
   const { data: stats } = useQuery({
     queryKey: ['stats'],
     queryFn: () => api<{ total: number, reachable: number }>('/api/stats'),
   });
   const resolveMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string, status: 'APPROVED' | 'REJECTED' }) => 
+    mutationFn: ({ id, status }: { id: string, status: 'APPROVED' | 'REJECTED' }) =>
       api(`/api/admin/corrections/${id}/resolve`, {
         method: 'POST',
         body: JSON.stringify({ status })
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-corrections'] });
+      queryKey: ['services-lookup'] && queryClient.invalidateQueries({ queryKey: ['services-lookup'] });
+      queryKey: ['services'] && queryClient.invalidateQueries({ queryKey: ['services'] });
       toast.success("Moderation action applied");
     }
   });
   const validateMutation = useMutation({
-    mutationFn: () => api('/api/validate-urls', { 
-      method: 'POST', 
-      body: JSON.stringify({ ids: [] }) // Worker will list all in this demo implementation
+    mutationFn: () => api('/api/validate-urls', {
+      method: 'POST',
+      body: JSON.stringify({ ids: [] })
     }),
-    onSuccess: () => toast.success("URL validation job started")
+    onSuccess: () => {
+      toast.success("URL validation job started");
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    }
   });
+  const getServiceName = (id: string) => {
+    const service = servicesData?.items?.find(s => s.id === id);
+    return service ? service.name : id;
+  };
+  const renderChanges = (changes: any) => {
+    return (
+      <div className="space-y-1">
+        {Object.entries(changes).map(([key, value]) => (
+          <div key={key} className="text-[10px] flex gap-1">
+            <span className="font-bold text-muted-foreground uppercase">{key}:</span>
+            <span className="line-clamp-1 italic">{JSON.stringify(value)}</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
   const healthPercent = stats ? Math.round((stats.reachable / stats.total) * 100) : 0;
   return (
     <div className="min-h-screen bg-background">
@@ -84,7 +109,7 @@ export function AdminPage() {
             <CardDescription>Pending corrections to the service directory.</CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? <div className="py-10 text-center">Loading submissions...</div> : (
+            {correctionsLoading ? <div className="py-10 text-center text-muted-foreground">Loading submissions...</div> : (
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -98,36 +123,37 @@ export function AdminPage() {
                 <TableBody>
                   {corrections?.map((c) => (
                     <TableRow key={c.id}>
-                      <TableCell className="font-medium">{c.serviceId}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="font-bold">{getServiceName(c.serviceId)}</div>
+                        <div className="text-[10px] text-muted-foreground">{c.serviceId}</div>
+                      </TableCell>
                       <TableCell className="max-w-md">
-                        <div className="text-xs line-clamp-2 italic text-muted-foreground">
-                          {JSON.stringify(c.proposedChanges)}
-                        </div>
+                        {renderChanges(c.proposedChanges)}
                       </TableCell>
                       <TableCell>
                         {c.confidenceSource?.startsWith('http') ? (
-                          <a href={c.confidenceSource} target="_blank" className="flex items-center gap-1 text-primary hover:underline text-xs">
+                          <a href={c.confidenceSource} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline text-xs">
                             View <ExternalLink className="h-3 w-3" />
                           </a>
-                        ) : <span className="text-xs">{c.confidenceSource}</span>}
+                        ) : <span className="text-xs text-muted-foreground">{c.confidenceSource || 'N/A'}</span>}
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {new Date(c.createdAt).toLocaleDateString()}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="h-8 w-8 p-0 text-emerald-600"
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 w-8 p-0 text-emerald-600 hover:bg-emerald-50"
                             onClick={() => resolveMutation.mutate({ id: c.id, status: 'APPROVED' })}
                           >
                             <Check className="h-4 w-4" />
                           </Button>
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="h-8 w-8 p-0 text-rose-600"
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50"
                             onClick={() => resolveMutation.mutate({ id: c.id, status: 'REJECTED' })}
                           >
                             <X className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, CheckCircle2, Building2 } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { Service } from '@shared/types';
 import { api } from '@/lib/api-client';
 import { Input } from '@/components/ui/input';
@@ -11,8 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 export function CompanySelection() {
   const [search, setSearch] = useState('');
-  const selectedServices = useGeneratorStore((s) => s.selectedServices);
-  const toggleService = useGeneratorStore((s) => s.toggleService);
+  const selectedServices = useGeneratorStore(useShallow(s => s.selectedServices));
+  const toggleService = useGeneratorStore(s => s.toggleService);
   const { data, isLoading, error } = useQuery({
     queryKey: ['services-generator'],
     queryFn: () => api<{ items: Service[] }>('/api/services'),
@@ -29,7 +30,7 @@ export function CompanySelection() {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search for companies requiring email deletion..."
-          className="pl-10"
+          className="pl-10 h-11"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

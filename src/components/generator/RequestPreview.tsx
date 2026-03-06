@@ -1,5 +1,6 @@
 import React from 'react';
 import { Copy, Mail, AlertCircle, AlertTriangle } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGeneratorStore } from '@/store/generator-store';
 import { generateEmail, getMailtoLink } from '@/lib/templates';
 import { Button } from '@/components/ui/button';
@@ -7,8 +8,8 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/componen
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 export function RequestPreview() {
-  const selectedServices = useGeneratorStore((s) => s.selectedServices);
-  const userDetails = useGeneratorStore((s) => s.userDetails);
+  const selectedServices = useGeneratorStore(useShallow(s => s.selectedServices));
+  const userDetails = useGeneratorStore(useShallow(s => s.userDetails));
   if (!userDetails || selectedServices.length === 0) {
     return (
       <div className="text-center py-12 space-y-4">
