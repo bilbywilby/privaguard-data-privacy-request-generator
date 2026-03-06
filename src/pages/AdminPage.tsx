@@ -1,13 +1,12 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, X, ShieldAlert, Activity, ArrowRight, ExternalLink } from 'lucide-react';
+import { Check, X, Activity, ExternalLink, Download } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { api } from '@/lib/api-client';
 import { Correction, Service } from '@shared/types';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 export function AdminPage() {
   const queryClient = useQueryClient();
@@ -31,16 +30,13 @@ export function AdminPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-corrections'] });
-      queryKey: ['services-lookup'] && queryClient.invalidateQueries({ queryKey: ['services-lookup'] });
-      queryKey: ['services'] && queryClient.invalidateQueries({ queryKey: ['services'] });
+      queryClient.invalidateQueries({ queryKey: ['services-lookup'] });
+      queryClient.invalidateQueries({ queryKey: ['services'] });
       toast.success("Moderation action applied");
     }
   });
   const validateMutation = useMutation({
-    mutationFn: () => api('/api/validate-urls', {
-      method: 'POST',
-      body: JSON.stringify({ ids: [] })
-    }),
+    mutationFn: () => api('/api/validate-urls', { method: 'POST', body: JSON.stringify({ ids: [] }) }),
     onSuccess: () => {
       toast.success("URL validation job started");
       queryClient.invalidateQueries({ queryKey: ['stats'] });
@@ -49,18 +45,6 @@ export function AdminPage() {
   const getServiceName = (id: string) => {
     const service = servicesData?.items?.find(s => s.id === id);
     return service ? service.name : id;
-  };
-  const renderChanges = (changes: any) => {
-    return (
-      <div className="space-y-1">
-        {Object.entries(changes).map(([key, value]) => (
-          <div key={key} className="text-[10px] flex gap-1">
-            <span className="font-bold text-muted-foreground uppercase">{key}:</span>
-            <span className="line-clamp-1 italic">{JSON.stringify(value)}</span>
-          </div>
-        ))}
-      </div>
-    );
   };
   const healthPercent = stats ? Math.round((stats.reachable / stats.total) * 100) : 0;
   return (
@@ -72,9 +56,14 @@ export function AdminPage() {
             <h1 className="text-3xl font-bold font-display">Moderation Console</h1>
             <p className="text-muted-foreground">Review community contributions and system health.</p>
           </div>
-          <Button onClick={() => validateMutation.mutate()} disabled={validateMutation.isPending} variant="outline" className="gap-2">
-            <Activity className="h-4 w-4" /> Run Health Check
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => window.open('/api/export')} variant="outline" className="gap-2">
+              <Download className="h-4 w-4" /> Export Data
+            </Button>
+            <Button onClick={() => validateMutation.mutate()} disabled={validateMutation.isPending} variant="outline" className="gap-2">
+              <Activity className="h-4 w-4" /> Run Health Check
+            </Button>
+          </div>
         </header>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           <Card>
@@ -93,14 +82,12 @@ export function AdminPage() {
               <CardDescription>Pending Review</CardDescription>
               <CardTitle className="text-4xl">{corrections?.length ?? 0}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">Requires manual audit</CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>System Status</CardDescription>
               <CardTitle className="text-4xl flex items-center gap-2">Healthy <div className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse" /></CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">All Durable Objects online</CardContent>
           </Card>
         </div>
         <Card>
@@ -109,64 +96,38 @@ export function AdminPage() {
             <CardDescription>Pending corrections to the service directory.</CardDescription>
           </CardHeader>
           <CardContent>
-            {correctionsLoading ? <div className="py-10 text-center text-muted-foreground">Loading submissions...</div> : (
+            {correctionsLoading ? <div className="py-10 text-center text-muted-foreground">Loading...</div> : (
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Service</TableHead>
-                    <TableHead>Proposed Changes</TableHead>
-                    <TableHead>Source Citation</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead>Changes</TableHead>
+                    <TableHead>Source</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {corrections?.map((c) => (
                     <TableRow key={c.id}>
-                      <TableCell className="font-medium">
-                        <div className="font-bold">{getServiceName(c.serviceId)}</div>
-                        <div className="text-[10px] text-muted-foreground">{c.serviceId}</div>
-                      </TableCell>
-                      <TableCell className="max-w-md">
-                        {renderChanges(c.proposedChanges)}
-                      </TableCell>
+                      <TableCell className="font-medium">{getServiceName(c.serviceId)}</TableCell>
+                      <TableCell className="text-xs max-w-xs truncate">{JSON.stringify(c.proposedChanges)}</TableCell>
                       <TableCell>
                         {c.confidenceSource?.startsWith('http') ? (
-                          <a href={c.confidenceSource} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline text-xs">
-                            View <ExternalLink className="h-3 w-3" />
+                          <a href={c.confidenceSource} target="_blank" rel="noopener noreferrer" className="text-primary flex items-center gap-1">
+                            Link <ExternalLink className="h-3 w-3" />
                           </a>
-                        ) : <span className="text-xs text-muted-foreground">{c.confidenceSource || 'N/A'}</span>}
+                        ) : 'N/A'}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {new Date(c.createdAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 w-8 p-0 text-emerald-600 hover:bg-emerald-50"
-                            onClick={() => resolveMutation.mutate({ id: c.id, status: 'APPROVED' })}
-                          >
-                            <Check className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 w-8 p-0 text-rose-600 hover:bg-rose-50"
-                            onClick={() => resolveMutation.mutate({ id: c.id, status: 'REJECTED' })}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
+                      <TableCell className="text-right flex justify-end gap-2">
+                        <Button size="sm" variant="outline" className="text-emerald-600" onClick={() => resolveMutation.mutate({ id: c.id, status: 'APPROVED' })}>
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button size="sm" variant="outline" className="text-rose-600" onClick={() => resolveMutation.mutate({ id: c.id, status: 'REJECTED' })}>
+                          <X className="h-4 w-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
-                  {corrections?.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">No pending corrections found.</TableCell>
-                    </TableRow>
-                  )}
                 </TableBody>
               </Table>
             )}

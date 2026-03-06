@@ -13,6 +13,11 @@ export class ServiceEntity extends IndexedEntity<Service> {
     deletionMethod: "Self-Service" as any,
     privacyUrl: "",
     description: "",
+    one_liner: "",
+    wait_days: 0,
+    verification_required: false,
+    requires_documents: false,
+    source_url: "",
     steps: [],
     verificationVotes: 0,
     verified: false

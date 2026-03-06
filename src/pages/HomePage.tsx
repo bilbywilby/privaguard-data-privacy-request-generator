@@ -2,84 +2,98 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Search, ShieldCheck, Database, ArrowRight, AlertCircle, CheckCircle2, Filter, Shield } from 'lucide-react';
+import { Search, ShieldCheck, Database, ArrowRight, CheckCircle2, Filter, Shield, AlertTriangle, FileText, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Navbar } from '@/components/layout/Navbar';
 import { api } from '@/lib/api-client';
-import { Service, ServiceDifficulty, CompanyCategory } from '@shared/types';
+import { Service, ServiceDifficulty, DeletionMethod } from '@shared/types';
 import { useAppStore } from '@/store/app-store';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 export function HomePage() {
   const navigate = useNavigate();
   const searchQuery = useAppStore(s => s.searchQuery);
   const setSearchQuery = useAppStore(s => s.setSearchQuery);
   const difficultyFilter = useAppStore(s => s.difficultyFilter);
   const setDifficultyFilter = useAppStore(s => s.setDifficultyFilter);
+  const methodFilter = useAppStore(s => s.methodFilter);
+  const setMethodFilter = useAppStore(s => s.setMethodFilter);
+  const requiresDocsFilter = useAppStore(s => s.requiresDocsFilter);
+  const setRequiresDocsFilter = useAppStore(s => s.setRequiresDocsFilter);
   const { data, isLoading } = useQuery({
-    queryKey: ['services', searchQuery, difficultyFilter],
+    queryKey: ['services', searchQuery, difficultyFilter, methodFilter, requiresDocsFilter],
     queryFn: () => {
       let url = `/api/services?q=${encodeURIComponent(searchQuery)}`;
+      if (methodFilter && methodFilter !== 'All') url += `&method=${methodFilter}`;
+      if (requiresDocsFilter) url += `&noDocs=true`;
       return api<{ items: Service[] }>(url);
     },
   });
   const { data: stats } = useQuery({
     queryKey: ['stats'],
-    queryFn: () => api<{ total: number, verified: number, accuracy: number, reachable: number }>('/api/stats'),
+    queryFn: () => api<{ total: number, verified: number, accuracy: number, reachable: number, fastWait: number }>('/api/stats'),
   });
   const services = data?.items ?? [];
   const filteredServices = services.filter(s =>
-    !difficultyFilter || difficultyFilter === "All" || s.difficulty === difficultyFilter
+    (!difficultyFilter || difficultyFilter === "All" || s.difficulty === difficultyFilter)
   );
-  const getDifficultyColor = (diff: ServiceDifficulty) => {
-    switch (diff) {
-      case ServiceDifficulty.EASY: return "bg-emerald-500/10 text-emerald-600 border-emerald-200";
-      case ServiceDifficulty.MEDIUM: return "bg-amber-500/10 text-amber-600 border-amber-200";
-      case ServiceDifficulty.HARD: return "bg-rose-500/10 text-rose-600 border-rose-200";
-      default: return "bg-slate-500/10 text-slate-600 border-slate-200";
-    }
+  const copyOneLiner = (e: React.MouseEvent, text: string) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(text);
+    toast.success("Instructions copied!");
   };
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <section className="relative overflow-hidden pt-16 pb-12 md:pt-24 md:pb-20">
-        <div className="absolute inset-0 bg-gradient-rainbow opacity-[0.03] pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center space-y-8 max-w-4xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
-              <ShieldCheck className="h-4 w-4" /> Verified Account Deletion Directory
-            </motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-5xl md:text-7xl font-display font-bold tracking-tight">
-              Reclaim your <span className="text-gradient">digital footprint</span>
-            </motion.h1>
-            <div className="max-w-3xl mx-auto space-y-4">
-              <div className="relative group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                <Input
-                  className="h-14 pl-12 pr-4 text-lg shadow-lg border-2 focus:border-primary transition-all"
-                  placeholder="Search for Facebook, Amazon, Acxiom..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Filter className="h-4 w-4" /> Filter:</div>
+      <section className="pt-16 pb-12 md:pt-24 md:pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-5xl md:text-7xl font-display font-bold tracking-tight">
+            Reclaim your <span className="text-gradient">digital footprint</span>
+          </motion.h1>
+          <div className="max-w-4xl mx-auto space-y-6">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                className="h-14 pl-12 pr-4 text-lg shadow-lg border-2 focus:border-primary transition-all"
+                placeholder="Search for Facebook, Amazon, Acxiom..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-6 p-4 bg-muted/30 rounded-2xl border">
+              <div className="flex items-center gap-2">
+                <Label className="text-xs font-bold uppercase text-muted-foreground">Difficulty</Label>
                 <Select value={difficultyFilter || "All"} onValueChange={(v) => setDifficultyFilter(v === "All" ? null : v)}>
-                  <SelectTrigger className="w-[180px] bg-background"><SelectValue placeholder="Difficulty" /></SelectTrigger>
+                  <SelectTrigger className="w-32 bg-background"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="All">All Difficulties</SelectItem>
+                    <SelectItem value="All">Any</SelectItem>
                     {Object.values(ServiceDifficulty).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-            <div className="flex flex-wrap justify-center gap-6 pt-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2"><Database className="h-4 w-4" /><span>{stats?.total ?? '...'} Services</span></div>
-              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /><span>{Math.round(stats?.accuracy ?? 0)}% Verified</span></div>
+              <div className="flex items-center gap-2">
+                <Label className="text-xs font-bold uppercase text-muted-foreground">Method</Label>
+                <Select value={methodFilter || "All"} onValueChange={(v) => setMethodFilter(v === "All" ? null : v)}>
+                  <SelectTrigger className="w-32 bg-background"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="All">Any</SelectItem>
+                    {Object.values(DeletionMethod).map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-4 border-l pl-4">
+                <div className="flex items-center space-x-2">
+                  <Switch id="no-docs" checked={!!requiresDocsFilter} onCheckedChange={setRequiresDocsFilter} />
+                  <Label htmlFor="no-docs" className="text-xs font-medium">No Docs Req.</Label>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -95,27 +109,30 @@ export function HomePage() {
               <Card key={service.id} className="group hover:border-primary/50 hover:shadow-lg transition-all cursor-pointer overflow-hidden flex flex-col" onClick={() => navigate(`/service/${service.id}`)}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start mb-2">
-                    <Badge variant="outline" className={cn("font-medium", getDifficultyColor(service.difficulty))}>{service.difficulty}</Badge>
+                    <Badge variant="outline" className="text-[10px] uppercase">{service.difficulty}</Badge>
                     <div className="flex gap-1">
-                      {service.reachable === false && <Badge variant="destructive" className="text-[10px]">Unreachable</Badge>}
-                      {service.verified && <Badge className="bg-primary/10 text-primary border-primary/20">Verified</Badge>}
+                      {service.verification_required && <Badge variant="secondary" className="text-[10px] gap-1"><AlertTriangle className="h-2 w-2" /> Verified ID</Badge>}
+                      {service.requires_documents && <Badge variant="destructive" className="text-[10px] gap-1"><FileText className="h-2 w-2" /> Docs Req.</Badge>}
                     </div>
                   </div>
                   <CardTitle className="text-xl group-hover:text-primary transition-colors flex items-center gap-2">
                     {service.name}
-                    {service.confidence && service.confidence > 0.9 && <Shield className="h-4 w-4 text-emerald-500" />}
                   </CardTitle>
-                  <CardDescription className="text-xs font-mono flex items-center gap-1.5">
-                    <div className={cn("h-1.5 w-1.5 rounded-full", service.reachable === false ? "bg-rose-500" : "bg-emerald-500")} />
+                  <CardDescription className="text-xs font-mono">
                     {service.domain}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1">
-                  <p className="text-sm text-muted-foreground line-clamp-2">{service.description}</p>
+                <CardContent className="flex-1 space-y-2">
+                  <p className="text-sm text-muted-foreground line-clamp-1 italic">{service.one_liner}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{service.description}</p>
                 </CardContent>
                 <CardFooter className="bg-muted/30 border-t pt-3 flex justify-between items-center text-xs">
-                  <span className="font-medium text-muted-foreground">{service.deletionMethod}</span>
-                  <div className="flex items-center gap-1 font-bold text-primary">View Steps <ArrowRight className="h-3 w-3" /></div>
+                  <div className="flex gap-2">
+                    <Button variant="ghost" size="sm" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => copyOneLiner(e, service.one_liner)}>
+                      <Copy className="h-3 w-3" /> Copy Guide
+                    </Button>
+                  </div>
+                  <div className="flex items-center gap-1 font-bold text-primary">Details <ArrowRight className="h-3 w-3" /></div>
                 </CardFooter>
               </Card>
             ))}

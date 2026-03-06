@@ -9,6 +9,7 @@ export enum CompanyCategory {
   FINANCIAL = "Financial / Credit",
   AD_TECH = "Ad Tech",
   RETAIL = "Retail / E-commerce",
+  TECH_SAAS = "Tech / SaaS",
   OTHER = "Other"
 }
 export enum ServiceDifficulty {
@@ -21,6 +22,8 @@ export enum DeletionMethod {
   SELF_SERVICE = "Self-Service",
   EMAIL = "Email Request",
   PHONE = "Phone Call",
+  CHAT = "Live Chat",
+  FORM = "Online Form",
   THIRD_PARTY = "Third Party Tool"
 }
 export interface DeletionStep {
@@ -37,6 +40,11 @@ export interface Service {
   email?: string;
   privacyUrl: string;
   description: string;
+  one_liner: string;
+  wait_days: number;
+  verification_required: boolean;
+  requires_documents: boolean;
+  source_url: string;
   steps: DeletionStep[];
   verificationVotes: number;
   verified: boolean;
