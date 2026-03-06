@@ -1,9 +1,10 @@
 import React from 'react';
-import { Check, ShieldCheck, Zap, Download, MessageSquare, Star } from 'lucide-react';
+import { Check, ShieldCheck, Zap, Download, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Navbar } from '@/components/layout/Navbar';
 import { useAppStore } from '@/store/app-store';
+import { UserTier } from '@shared/types';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 export function PremiumPage() {
@@ -11,13 +12,12 @@ export function PremiumPage() {
   const upgradeToPremium = useAppStore(s => s.upgradeToPremium);
   const userTier = useAppStore(s => s.userTier);
   const handleUpgrade = () => {
-    // Mock Stripe Checkout
     toast.info("Redirecting to secure payment...");
     setTimeout(() => {
       upgradeToPremium();
       toast.success("Welcome to Premium! Your account has been upgraded.");
       navigate('/generator');
-    }, 1500);
+    }, 1200);
   };
   const features = [
     { icon: Zap, title: "Bulk Selection", desc: "Select and process 100+ services with one click." },
@@ -38,7 +38,7 @@ export function PremiumPage() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-20">
-          <Card className="relative flex flex-col border-2">
+          <Card className="relative flex flex-col border-2 transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle>Free</CardTitle>
               <CardDescription>Perfect for individual cleanup</CardDescription>
@@ -56,13 +56,13 @@ export function PremiumPage() {
               <FeatureItem text="CSV Export" inactive />
             </CardContent>
             <CardFooter>
-              <Button variant="outline" className="w-full" disabled={userTier === 'FREE'}>
-                Current Plan
+              <Button variant="outline" className="w-full" disabled={userTier === UserTier.FREE}>
+                {userTier === UserTier.FREE ? 'Current Plan' : 'Free Tier'}
               </Button>
             </CardFooter>
           </Card>
           <Card className="relative flex flex-col border-2 border-primary shadow-xl ring-1 ring-primary/20">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full uppercase">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider z-10 shadow-sm">
               Recommended
             </div>
             <CardHeader>
@@ -82,15 +82,15 @@ export function PremiumPage() {
               <FeatureItem text="Automatic Follow-ups" />
             </CardContent>
             <CardFooter>
-              <Button className="w-full btn-gradient border-none" onClick={handleUpgrade} disabled={userTier === 'PREMIUM'}>
-                {userTier === 'PREMIUM' ? 'Active Subscription' : 'Upgrade to Premium'}
+              <Button className="w-full btn-gradient border-none" onClick={handleUpgrade} disabled={userTier === UserTier.PREMIUM}>
+                {userTier === UserTier.PREMIUM ? 'Active Subscription' : 'Upgrade to Premium'}
               </Button>
             </CardFooter>
           </Card>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {features.map((f, i) => (
-            <div key={i} className="space-y-3 p-6 rounded-2xl bg-muted/30 border">
+            <div key={i} className="space-y-3 p-6 rounded-2xl bg-muted/30 border transition-colors hover:bg-muted/50">
               <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <f.icon className="h-5 w-5 text-primary" />
               </div>
@@ -106,8 +106,8 @@ export function PremiumPage() {
 function FeatureItem({ text, inactive = false }: { text: string; inactive?: boolean }) {
   return (
     <div className={`flex items-center gap-3 text-sm ${inactive ? 'text-muted-foreground/50 line-through' : ''}`}>
-      <Check className={`h-4 w-4 ${inactive ? 'opacity-20' : 'text-primary'}`} />
-      {text}
+      <Check className={`h-4 w-4 shrink-0 ${inactive ? 'opacity-20' : 'text-primary'}`} />
+      <span>{text}</span>
     </div>
   );
 }

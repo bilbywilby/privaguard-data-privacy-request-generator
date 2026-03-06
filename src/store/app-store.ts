@@ -44,12 +44,12 @@ export const useAppStore = create<AppState>()(
         return { recentServiceIds: [id, ...filtered].slice(0, 10) };
       }),
       clearHistory: () => set({ recentServiceIds: [] }),
-      resetFilters: () => set({ 
-        difficultyFilter: null, 
-        methodFilter: null, 
-        requiresDocsFilter: null, 
+      resetFilters: () => set({
+        difficultyFilter: null,
+        methodFilter: null,
+        requiresDocsFilter: null,
         verificationRequiredFilter: null,
-        searchQuery: '' 
+        searchQuery: ''
       }),
     }),
     {

@@ -1,12 +1,14 @@
 import React from 'react';
-import { Search, ShieldCheck, Menu, Settings, History, Clock } from 'lucide-react';
+import { ShieldCheck, Menu, Settings, History } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useTrackedRequests } from '@/store/tracker-store';
 import { useAppStore } from '@/store/app-store';
 import { differenceInDays, parseISO } from 'date-fns';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { UserTier } from "@shared/types";
 export function Navbar() {
   const navigate = useNavigate();
   const requests = useTrackedRequests();
@@ -49,8 +51,8 @@ export function Navbar() {
             </div>
             <Link to="/community" className="text-sm font-medium hover:text-primary transition-colors">Community</Link>
             <Link to="/premium" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-1.5">
-              {userTier === 'PREMIUM' ? (
-                <Badge variant="outline" className="border-primary text-primary h-5 px-1.5 text-[10px] font-bold">PRO</Badge>
+              {userTier === UserTier.PREMIUM ? (
+                <Badge variant="outline" className="border-primary text-primary h-5 px-1.5 text-[10px] font-bold uppercase">PRO</Badge>
               ) : (
                 <span className="flex items-center gap-1.5">Pricing <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-bold">{monthlyUsage}/5</Badge></span>
               )}
@@ -64,7 +66,7 @@ export function Navbar() {
             <Button
               variant="default"
               size="sm"
-              className="hidden sm:flex btn-gradient"
+              className="hidden sm:flex btn-gradient border-none"
               onClick={() => navigate('/generator')}
             >
               Start Privacy Request

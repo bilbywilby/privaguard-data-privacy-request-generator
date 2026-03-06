@@ -1,5 +1,6 @@
 import { IndexedEntity } from "./core-utils";
 import type { Service, Correction, UserStats } from "@shared/types";
+import { UserTier } from "@shared/types";
 import { SEED_SERVICES } from "@shared/mock-data";
 export class ServiceEntity extends IndexedEntity<Service> {
   static readonly entityName = "service";
@@ -42,6 +43,8 @@ export class UserStatsEntity extends IndexedEntity<UserStats> {
   static readonly initialState: UserStats = {
     id: "",
     reputation: 0,
-    verifiedServices: []
+    verifiedServices: [],
+    tier: UserTier.FREE,
+    monthlyUsageCount: 0
   };
 }
