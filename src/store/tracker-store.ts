@@ -6,6 +6,7 @@ interface TrackerState {
   addRequest: (request: Omit<TrackedRequest, 'id' | 'sentAt' | 'status'>) => void;
   updateStatus: (id: string, status: RequestStatus) => void;
   deleteRequest: (id: string) => void;
+  clearRequests: () => void;
 }
 export const useTrackerStore = create<TrackerState>()(
   persist(
@@ -28,11 +29,16 @@ export const useTrackerStore = create<TrackerState>()(
       deleteRequest: (id) => set((state) => ({
         requests: state.requests.filter((r) => r.id !== id)
       })),
+      clearRequests: () => set({ requests: [] }),
     }),
     {
       name: 'delete-finder-tracker',
     }
   )
 );
-// Primitive Selectors
+// Primitive Selectors only
 export const useTrackedRequests = () => useTrackerStore((s) => s.requests);
+export const useAddTrackedRequest = () => useTrackerStore((s) => s.addRequest);
+export const useUpdateTrackedStatus = () => useTrackerStore((s) => s.updateStatus);
+export const useDeleteTrackedRequest = () => useTrackerStore((s) => s.deleteRequest);
+export const useClearTrackedRequests = () => useTrackerStore((s) => s.clearRequests);

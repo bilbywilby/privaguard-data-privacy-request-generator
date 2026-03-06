@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, X, Activity, ExternalLink, Download, SearchCode } from 'lucide-react';
+import { Check, X, Activity, ExternalLink, Download, SearchCode, Database, Globe } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { api } from '@/lib/api-client';
 import { Correction, Service } from '@shared/types';
@@ -33,6 +33,21 @@ export function AdminPage() {
       toast.success("Moderation action applied");
     }
   });
+  const seedMutation = useMutation({
+    mutationFn: () => api('/api/admin/seed', { method: 'POST' }),
+    onSuccess: () => {
+      toast.success("Database re-seeded with latest entries");
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+      queryClient.invalidateQueries({ queryKey: ['services-lookup'] });
+    }
+  });
+  const validatorMutation = useMutation({
+    mutationFn: () => api('/api/admin/validate-all', { method: 'POST' }),
+    onSuccess: () => {
+      toast.success("Bulk URL validation finished");
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    }
+  });
   const scannerMutation = useMutation({
     mutationFn: () => api<{ updatesFound: number }>('/api/admin/scan-policies', { method: 'POST' }),
     onSuccess: (data) => {
@@ -55,12 +70,15 @@ export function AdminPage() {
             <h1 className="text-3xl font-bold font-display">Moderation Console</h1>
             <p className="text-muted-foreground">Review community contributions and system health.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => seedMutation.mutate()} disabled={seedMutation.isPending} variant="outline" className="gap-2">
+              <Database className="h-4 w-4" /> Re-Seed DB
+            </Button>
+            <Button onClick={() => validatorMutation.mutate()} disabled={validatorMutation.isPending} variant="outline" className="gap-2">
+              <Globe className="h-4 w-4" /> Validate URLs
+            </Button>
             <Button onClick={() => scannerMutation.mutate()} disabled={scannerMutation.isPending} variant="default" className="gap-2">
               <SearchCode className="h-4 w-4" /> Policy Scanner
-            </Button>
-            <Button onClick={() => window.open('/api/export')} variant="outline" className="gap-2">
-              <Download className="h-4 w-4" /> Export Data
             </Button>
           </div>
         </header>
@@ -78,8 +96,8 @@ export function AdminPage() {
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>CA Compliance Index</CardDescription>
-              <CardTitle className="text-4xl">{stats?.compliantCount ?? 0}</CardTitle>
+              <CardDescription>Total Indexed Services</CardDescription>
+              <CardTitle className="text-4xl">{stats?.total ?? 0}</CardTitle>
             </CardHeader>
           </Card>
           <Card>

@@ -35,11 +35,11 @@ export function ServiceDetailPage() {
   });
   const form = useForm<CorrectionFormValues>({
     resolver: zodResolver(correctionSchema),
-    defaultValues: { 
-      proposedDescription: "", 
-      proposedDifficulty: ServiceDifficulty.MEDIUM, 
-      wait_days: 30, 
-      source: "" 
+    defaultValues: {
+      proposedDescription: "",
+      proposedDifficulty: ServiceDifficulty.MEDIUM,
+      wait_days: 30,
+      source: ""
     },
   });
   const voteMutation = useMutation({
@@ -121,12 +121,6 @@ export function ServiceDetailPage() {
                   <div className="flex items-center gap-2 text-muted-foreground"><Clock className="h-4 w-4" /> Wait Time</div>
                   <div className="font-bold">{service.wait_days} Days</div>
                 </div>
-                {service.inactive_threshold && (
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground"><Clock className="h-4 w-4" /> Auto-Purge</div>
-                    <div className="font-bold">{service.inactive_threshold} Days</div>
-                  </div>
-                )}
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground"><ShieldAlert className="h-4 w-4" /> Verification</div>
                   <div className="font-bold">{service.verification_required ? "Required" : "Not Required"}</div>
@@ -155,13 +149,13 @@ export function ServiceDetailPage() {
                     <Form {...form}>
                       <form onSubmit={form.handleSubmit((v) => crowdsourceMutation.mutate(v))} className="space-y-4">
                         <FormField control={form.control} name="proposedDescription" render={({ field }) => (
-                          <FormItem><FormLabel>Updated Guidance</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>
+                          <FormItem><FormLabel>Updated Guidance</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="wait_days" render={({ field }) => (
-                          <FormItem><FormLabel>Wait Time (Days)</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>
+                          <FormItem><FormLabel>Wait Time (Days)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="source" render={({ field }) => (
-                          <FormItem><FormLabel>Source URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+                          <FormItem><FormLabel>Source URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <Button type="submit" className="w-full" disabled={crowdsourceMutation.isPending}>Submit</Button>
                       </form>

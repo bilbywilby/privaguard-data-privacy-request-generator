@@ -9,10 +9,9 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     const query = c.req.query('q')?.toLowerCase();
     const method = c.req.query('method');
     const compliance = c.req.query('compliance');
-    const waitLimit = c.req.query('waitLimit');
     const noDocs = c.req.query('noDocs') === 'true';
     const cursor = c.req.query('cursor');
-    const limit = Number(c.req.query('limit')) || 200;
+    const limit = Number(c.req.query('limit')) || 1000;
     const { items, next } = await ServiceEntity.list(c.env, cursor ?? null, limit);
     let filtered = items;
     if (query) {
@@ -28,16 +27,38 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     if (compliance && compliance !== 'All') {
       filtered = filtered.filter(s => s.compliance === compliance);
     }
-    if (waitLimit) {
-      filtered = filtered.filter(s => s.wait_days < Number(waitLimit));
-    }
     if (noDocs) {
       filtered = filtered.filter(s => s.requires_documents === false);
     }
     return ok(c, { items: filtered, next });
   });
+  app.post('/api/admin/seed', async (c) => {
+    await ServiceEntity.ensureSeed(c.env);
+    const { items } = await ServiceEntity.list(c.env, null, 1);
+    return ok(c, { message: "Seed expansion completed", count: items.length });
+  });
+  app.post('/api/admin/validate-all', async (c) => {
+    const { items } = await ServiceEntity.list(c.env, null, 1000);
+    let checked = 0;
+    for (const service of items) {
+      const ent = new ServiceEntity(c.env, service.id);
+      try {
+        // Use a simple fetch with timeout to check reachability
+        const res = await fetch(service.privacyUrl, { method: 'HEAD', signal: AbortSignal.timeout(3000) });
+        await ent.patch({
+          reachable: res.ok,
+          lastCheckedAt: new Date().toISOString(),
+          confidence: res.ok ? 1 : 0.5
+        });
+        checked++;
+      } catch (e) {
+        await ent.patch({ reachable: false, lastCheckedAt: new Date().toISOString() });
+      }
+    }
+    return ok(c, { validated: checked });
+  });
   app.post('/api/admin/scan-policies', async (c) => {
-    const { items } = await ServiceEntity.list(c.env, null, 10); // Scan top 10
+    const { items } = await ServiceEntity.list(c.env, null, 20); 
     const updates = [];
     for (const item of items) {
       const ent = new ServiceEntity(c.env, item.id);
@@ -56,9 +77,8 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     const total = items.length;
     const verified = items.filter(i => i.verified).length;
     const reachable = items.filter(i => i.reachable !== false).length;
-    const fastWait = items.filter(i => i.wait_days < 30).length;
     const compliantCount = items.filter(i => i.compliance && i.compliance !== 'None').length;
-    return ok(c, { total, verified, reachable, fastWait, compliantCount, accuracy: total > 0 ? (verified/total)*100 : 0 });
+    return ok(c, { total, verified, reachable, compliantCount, accuracy: total > 0 ? (verified/total)*100 : 0 });
   });
   app.get('/api/services/:id', async (c) => {
     const id = c.req.param('id');

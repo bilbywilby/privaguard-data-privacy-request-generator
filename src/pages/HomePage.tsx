@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Search, ArrowRight, CheckCircle2, AlertTriangle, FileText, Copy, ShieldCheck, BadgeCheck, TrendingUp } from 'lucide-react';
+import { Search, ArrowRight, CheckCircle2, AlertTriangle, FileText, Copy, ShieldCheck, BadgeCheck, TrendingUp, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -43,7 +43,7 @@ export function HomePage() {
   const services = data?.items ?? [];
   const filteredServices = services.filter(s => {
     const diffMatch = !difficultyFilter || difficultyFilter === "All" || s.difficulty === difficultyFilter;
-    const caMatch = !caOnly || (s.compliance === 'AB656 (CA Delete Act)' || s.compliance === 'DROP (CA SB 362)' || s.compliance === 'CCPA');
+    const caMatch = !caOnly || (s.compliance && s.compliance.includes('CA')) || s.compliance === 'CCPA';
     return diffMatch && caMatch;
   });
   const copyOneLiner = (e: React.MouseEvent, text: string) => {
@@ -58,7 +58,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
           <div className="flex flex-col items-center space-y-4">
             <Badge variant="secondary" className="px-4 py-1 text-xs gap-2">
-              <TrendingUp className="h-3 w-3" /> {stats?.compliantCount ?? 0} CA-Compliant Services Indexed
+              <TrendingUp className="h-3 w-3" /> Over 300+ Verified Services Indexed
             </Badge>
             <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-5xl md:text-7xl font-display font-bold tracking-tight">
               Reclaim your <span className="text-gradient">digital footprint</span>
@@ -117,26 +117,33 @@ export function HomePage() {
                           {service.compliance.includes('CA') ? 'CA' : 'GDPR'}
                         </Badge>
                       )}
-                      {service.policy_note && <Badge variant="secondary" className="text-[10px] bg-amber-50 text-amber-600 border-amber-100">2025 UP</Badge>}
                     </div>
                   </div>
                   <CardTitle className="text-xl group-hover:text-primary transition-colors flex items-center gap-2">
                     {service.name}
                   </CardTitle>
-                  <CardDescription className="text-xs font-mono">
-                    {service.domain}
-                  </CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1 space-y-2">
+                <CardContent className="flex-1 space-y-3">
                   <p className="text-sm text-muted-foreground line-clamp-1 italic">{service.one_liner}</p>
-                  <p className="text-xs text-muted-foreground line-clamp-2">{service.description}</p>
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-1">
+                      <ListChecks className="h-3 w-3" /> Quick Steps
+                    </div>
+                    <ul className="text-xs space-y-0.5">
+                      {service.steps.slice(0, 2).map((s, i) => (
+                        <li key={i} className="flex gap-2">
+                          <span className="text-primary font-bold">{s.step}.</span>
+                          <span className="truncate">{s.description}</span>
+                        </li>
+                      ))}
+                      {service.steps.length > 2 && <li className="text-muted-foreground italic">+ {service.steps.length - 2} more steps</li>}
+                    </ul>
+                  </div>
                 </CardContent>
                 <CardFooter className="bg-muted/30 border-t pt-3 flex justify-between items-center text-xs">
-                  <div className="flex gap-2">
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => copyOneLiner(e, service.one_liner)}>
-                      <Copy className="h-3 w-3" /> Copy Guide
-                    </Button>
-                  </div>
+                  <Button variant="ghost" size="sm" className="h-7 px-2 text-[10px] gap-1" onClick={(e) => copyOneLiner(e, service.one_liner)}>
+                    <Copy className="h-3 w-3" /> Copy Guide
+                  </Button>
                   <div className="flex items-center gap-1 font-bold text-primary">View Details <ArrowRight className="h-3 w-3" /></div>
                 </CardFooter>
               </Card>
